@@ -9,7 +9,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://quicktopupgh.com"),
+  metadataBase: new URL("https://www.quicktopupgh.com"),
   title: "QuickTopUpGh — Pocket-Friendly Data & Airtime in Ghana",
   description:
     "Buy MTN, Telecel and AirtelTigo airtime and data bundles at the best prices. Non-expiry, instant delivery, secure payment. No hidden fees.",
