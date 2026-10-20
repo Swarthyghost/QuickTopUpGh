@@ -9,6 +9,7 @@ import { useToast } from "./Toast";
 
 export function AirtimeForm() {
   const toast = useToast();
+  const [open, setOpen] = useState(false);
   const [network, setNetwork] = useState<NetworkKey | null>(null);
   const [amount, setAmount] = useState("");
   const [phone, setPhone] = useState("");
@@ -38,19 +39,30 @@ export function AirtimeForm() {
     setNetwork(null);
     setAmount("");
     setPhone("");
+    setOpen(false);
   }
 
   return (
     <div className="airtime">
-      <Image
-        className="airtime__banner"
-        src="/assets/airtime.jpg"
-        alt="Airtime for AirtelTigo, MTN and Telecel"
-        width={301}
-        height={301}
-      />
+      <button
+        type="button"
+        className="airtime__toggle"
+        aria-expanded={open}
+        aria-controls="airtimeForm"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Image
+          className="airtime__banner"
+          src="/assets/airtime.jpg"
+          alt="Buy airtime for AirtelTigo, MTN and Telecel"
+          width={301}
+          height={301}
+        />
+        <span className="airtime__cta">{open ? "Hide" : "Tap to buy airtime"}</span>
+      </button>
 
-      <form className="buy-form airtime__form" data-net={network ?? undefined} onSubmit={onSubmit} noValidate>
+      {open && (
+      <form id="airtimeForm" className="buy-form airtime__form" data-net={network ?? undefined} onSubmit={onSubmit} noValidate>
         <div className="net-picker" role="radiogroup" aria-label="Choose network">
           {NETWORK_KEYS.map((key, i) => (
             <button
@@ -107,6 +119,7 @@ export function AirtimeForm() {
 
         <button type="submit" className="btn btn--primary btn--block">Buy Airtime</button>
       </form>
+      )}
     </div>
   );
 }

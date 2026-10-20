@@ -121,13 +121,22 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
 .section__head p { color: var(--ink-soft); margin: 8px 0 0; }
 
 /* Airtime */
-.airtime {
-  display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 480px);
-  justify-content: center; align-items: center; gap: 48px;
+.airtime { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.airtime__toggle {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 0; border: 0; background: none; font: inherit; cursor: pointer;
 }
 .airtime__banner {
-  width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--shadow);
+  width: 240px; height: auto; border-radius: var(--radius); box-shadow: var(--shadow);
+  transition: transform .2s ease, box-shadow .2s ease;
 }
+.airtime__toggle:hover .airtime__banner { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.airtime__toggle[aria-expanded="true"] .airtime__banner { box-shadow: 0 0 0 3px var(--yellow), var(--shadow); }
+.airtime__cta {
+  padding: 8px 18px; border-radius: 999px; background: var(--ink); color: #fff;
+  font-weight: 700; font-size: .9rem;
+}
+.airtime__form { width: min(480px, 100%); animation: pop .25s ease; }
 .buy-form {
   background: #fff; border: 1px solid var(--line); border-radius: 20px;
   box-shadow: var(--shadow); padding: 28px 24px;
@@ -255,11 +264,10 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
   .intro__perks li { justify-content: flex-start; padding: 10px 12px; font-size: .85rem; gap: 8px; }
   .perk-icon { flex: none; width: 24px; height: 24px; }
 
-  .airtime__banner { max-width: 200px; }
+  .airtime__banner { width: 200px; }
   .size-picker { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .size-btn { padding: 10px 2px; font-size: .88rem; }
   .price-box strong { font-size: 1.4rem; }
-  .airtime { grid-template-columns: 1fr; gap: 28px; justify-items: center; }
   .buy-form { width: 100%; padding: 22px 16px; }
   .logo-picker { gap: 8px; }
   .logo-btn { padding: 6px 6px 10px; font-size: .8rem; gap: 8px; }
