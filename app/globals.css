@@ -161,7 +161,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
   cursor: pointer; transition: border-color .2s ease, transform .15s ease, box-shadow .2s ease;
 }
 .logo-btn img {
-  width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px;
+  width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px;
   border: 1px solid var(--line);
 }
 .logo-btn[data-net="at"] img { object-position: center 62%; }
@@ -171,7 +171,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
 .logo-btn[data-net="at"][aria-checked="true"] { border-color: transparent; background: linear-gradient(120deg, var(--at), var(--at-blue)); color: #fff; }
 .logo-btn[data-net="telecel"][aria-checked="true"] { border-color: var(--telecel); background: var(--telecel); color: #fff; }
 
-.data-steps { animation: pop .25s ease; }
+.data-steps { padding-top: 18px; animation: pop .25s ease; }
 .step-label { font-weight: 700; font-size: .9rem; margin: 0; }
 .price-range { margin: 2px 0 12px; font-size: .9rem; color: var(--ink-soft); }
 .price-range strong { color: var(--ink); }
@@ -241,15 +241,35 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
   .nav.is-open .nav__toggle span:nth-child(2) { opacity: 0; }
   .nav.is-open .nav__toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-  .hero__bg img { object-position: 60% center; }
+  .hero { min-height: min(640px, 88svh); }
+  .hero__bg img { object-position: 46% center; }
+  .hero__bg::after { background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, rgba(0,0,0,.55) 100%); }
+  .hero__content { align-self: flex-end; padding-bottom: 48px; }
+  .hero__cta .btn { flex: 1; padding-inline: 16px; }
+
+  .intro { padding: 48px 0; }
+  .intro__networks { font-size: 1rem; margin-bottom: 22px; }
+  .intro__perks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .intro__perks li { justify-content: flex-start; padding: 10px 12px; font-size: .85rem; gap: 8px; }
+  .perk-icon { flex: none; width: 24px; height: 24px; }
+
+  .airtime__banner { max-width: 200px; }
+  .size-picker { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .size-btn { padding: 10px 2px; font-size: .88rem; }
+  .price-box strong { font-size: 1.4rem; }
   .airtime { grid-template-columns: 1fr; gap: 28px; justify-items: center; }
-  .airtime__banner { max-width: 240px; }
   .buy-form { width: 100%; padding: 22px 16px; }
   .logo-picker { gap: 8px; }
   .logo-btn { padding: 6px 6px 10px; font-size: .8rem; gap: 8px; }
   .net-btn { font-size: .9rem; padding: 16px 4px; }
   .section { padding: 60px 0; }
   .footer__inner { justify-content: center; text-align: center; }
+}
+
+@media (max-width: 360px) {
+  .logo-btn span, .net-btn { font-size: .78rem; }
+  .size-picker { grid-template-columns: repeat(3, 1fr); }
+  .intro__perks { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
