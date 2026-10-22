@@ -19,7 +19,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const callbackUrl = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+  const callbackUrl = (to = next) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(to)}`;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -40,7 +40,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { username: name }, emailRedirectTo: callbackUrl() },
+        options: { data: { username: name }, emailRedirectTo: callbackUrl("/welcome") },
       });
       setBusy(false);
       if (error) return setError(error.message);

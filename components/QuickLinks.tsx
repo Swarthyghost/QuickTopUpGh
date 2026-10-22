@@ -11,10 +11,10 @@ const LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: "/profile", label: "My Orders", icon: "orders" },
 ];
 
-export function QuickLinks() {
+export function QuickLinks({ title = "Quick Links" }: { title?: string }) {
   return (
     <section className="quick-links" aria-labelledby="quick-links-title">
-      <h2 id="quick-links-title" className="block-title">Quick Links</h2>
+      <h2 id="quick-links-title" className="block-title">{title}</h2>
       <div className="quick-links__grid">
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} className="quick-link">

@@ -183,3 +183,6 @@ as $$
 $$;
 
 grant execute on function public.username_available(text) to anon, authenticated;
+
+-- When the welcome email went out (null = not sent yet).
+alter table public.profiles add column if not exists welcome_sent_at timestamptz;

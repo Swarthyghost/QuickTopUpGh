@@ -438,6 +438,7 @@ svg.is-down { transform: rotate(45deg); }
 
 /* ===== Payment result ===== */
 .status-card { text-align: center; }
+.welcome-card { padding: 36px 24px; }
 .status-card h1 { font-size: 1.6rem; font-weight: 800; margin: 14px 0 8px; }
 .status-card p { color: var(--text-soft); margin-bottom: 8px; }
 .status-card__icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; font-size: 1.8rem; font-weight: 800; color: #fff; }
