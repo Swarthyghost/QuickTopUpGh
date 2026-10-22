@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "check:ledger": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/check-ledger.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

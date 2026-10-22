@@ -52,3 +52,11 @@ export async function isValidSignature(rawBody: string, signature: string | null
   const expected = createHmac("sha512", key()).update(rawBody).digest("hex");
   return expected.length === signature.length && timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
 }
+
+// Full refund of a Paystack transaction (by our reference).
+export async function refundPayment(reference: string) {
+  return call<{ status: string; id: number; amount: number }>("/refund", {
+    method: "POST",
+    body: JSON.stringify({ transaction: reference }),
+  });
+}

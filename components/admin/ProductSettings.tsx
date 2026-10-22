@@ -1,0 +1,85 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { saveThresholds, setCategory, setNetworkEnabled } from "@/app/admin/products/actions";
+import type { AdminSettings } from "@/lib/admin/settings";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Input, Label } from "./ui/field";
+import { Switch } from "./ui/switch";
+
+const NETS = [["mtn", "MTN"], ["at", "AirtelTigo"], ["telecel", "Telecel"]] as const;
+const CATS = [["utilities", "Utilities"], ["results", "Result Checkers"], ["gift_cards", "Gift Cards"]] as const;
+
+export function ProductSettings({ settings, isOwner }: { settings: AdminSettings; isOwner: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [minMargin, setMinMargin] = useState(String(settings.min_margin_pct));
+  const [lowBal, setLowBal] = useState(String(settings.supplier_low_balance));
+
+  const run = (p: Promise<{ ok: boolean; message: string }>) =>
+    start(async () => {
+      const res = await p;
+      if (res.ok) { toast.success(res.message); router.refresh(); } else toast.error(res.message);
+    });
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Card>
+        <CardHeader><CardTitle>Networks</CardTitle><span className="text-xs text-muted-foreground">Outage switch</span></CardHeader>
+        <CardContent className="space-y-3">
+          {NETS.map(([k, label]) => (
+            <div key={k} className="flex items-center justify-between">
+              <span className="text-sm font-medium">{label}</span>
+              <div className="flex items-center gap-2">
+                {!settings.networks[k] && <Badge tone="red">Off</Badge>}
+                <Switch checked={settings.networks[k]} disabled={pending} onCheckedChange={(v) => run(setNetworkEnabled(k, v))} aria-label={`${label} on or off`} />
+              </div>
+            </div>
+          ))}
+          <p className="text-xs text-muted-foreground">When off, customers see “Temporarily unavailable” and can&apos;t order.</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Categories</CardTitle><span className="text-xs text-muted-foreground">No redeploy needed</span></CardHeader>
+        <CardContent className="space-y-3">
+          {CATS.map(([k, label]) => {
+            const live = settings.categories[k] === "live";
+            return (
+              <div key={k} className="flex items-center justify-between">
+                <span className="text-sm font-medium">{label}</span>
+                <div className="flex items-center gap-2">
+                  <Badge tone={live ? "green" : "grey"}>{live ? "Live" : "Coming soon"}</Badge>
+                  <Switch checked={live} disabled={!isOwner || pending} onCheckedChange={(v) => run(setCategory(k, v ? "live" : "coming_soon"))} aria-label={`${label} live`} />
+                </div>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Thresholds</CardTitle></CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="min-margin">Min margin (%)</Label>
+              <Input id="min-margin" type="number" min="0" max="100" step="0.5" value={minMargin} disabled={!isOwner} onChange={(e) => setMinMargin(e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="low-bal">Supplier low balance (GH₵)</Label>
+              <Input id="low-bal" type="number" min="0" step="50" value={lowBal} disabled={!isOwner} onChange={(e) => setLowBal(e.target.value)} />
+            </div>
+          </div>
+          {isOwner && (
+            <Button className="mt-3 w-full" size="sm" disabled={pending} onClick={() => run(saveThresholds(Number(minMargin), Number(lowBal)))}>Save thresholds</Button>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

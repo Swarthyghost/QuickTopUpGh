@@ -58,6 +58,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       if (error) return setError(error.message === "Invalid login credentials" ? "Wrong email or password." : error.message);
     }
 
+    // The admin has its own layout and styles, so enter it with a full page load.
+    if (next.startsWith("/admin")) {
+      window.location.assign(next);
+      return;
+    }
     router.push(next);
     router.refresh();
   }

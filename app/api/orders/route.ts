@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { dispatchOrder } from "@/lib/fulfil";
 import { initializePayment, newReference, paystackEnabled, PAYMENTS_OFF_MSG } from "@/lib/paystack";
 import { priceOrder } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
 
   if (method === "wallet") {
     if (!user) return fail("Log in to pay from your wallet.", 401);
-    const { error } = await createAdminClient().rpc("place_wallet_order", {
+    const { data: orderId, error } = await createAdminClient().rpc("place_wallet_order", {
       p_user: user.id,
       p_type: order.type,
       p_network: order.network,
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
     });
     if (error?.message.includes("INSUFFICIENT_BALANCE")) return fail("Your wallet balance is too low for this order.", 402);
     if (error) return fail("Could not place the order. Please try again.", 500);
+    after(() => dispatchOrder(orderId as string));
     return NextResponse.json({ ok: true, reference });
   }
 

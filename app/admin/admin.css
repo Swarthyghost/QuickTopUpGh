@@ -1,0 +1,87 @@
+/* Admin-only styles. Tailwind without its global reset (preflight) and scanning only
+   admin files, so the customer site's CSS is never affected. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+@source "../../components/admin";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* .admin-scope carries the tokens + reset (also applied to dialog portals).
+   Brand tokens: dark-first (#111318 base), light mode via the toggle. */
+.admin-scope {
+  --background: #f5f6f8;
+  --card: #ffffff;
+  --muted: #f0f1f4;
+  --foreground: #111318;
+  --muted-foreground: #646a78;
+  --border: #e3e5ea;
+  --ring: #ffcc00;
+  --primary: #ffcc00;
+  --primary-foreground: #111318;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --info: #2563eb;
+}
+.admin-scope.dark {
+  --background: #111318;
+  --card: #181b22;
+  --muted: #20242d;
+  --foreground: #f2f3f6;
+  --muted-foreground: #9aa0ad;
+  --border: #2a2e38;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #f87171;
+  --info: #60a5fa;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 12px;
+}
+
+/* The body sits outside the admin scope; remove the browser margin and match the shell. */
+body:has(.admin-shell) { margin: 0; background: #111318; }
+body:has(.admin-shell:not(.dark)) { background: #f5f6f8; }
+
+/* Minimal reset, scoped to the admin. */
+@layer base {
+  .admin-scope {
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  /* The page shell (dialogs reuse .admin-scope without it). */
+  .admin-shell { background: var(--background); min-height: 100dvh; }
+  .admin-scope *, .admin-scope ::before, .admin-scope ::after {
+    box-sizing: border-box; border: 0 solid var(--border); margin: 0; padding: 0;
+  }
+  .admin-scope :where(button, input, select, textarea) {
+    font: inherit; color: inherit; background: transparent; letter-spacing: inherit;
+  }
+  .admin-scope :where(button, [role="button"]) { cursor: pointer; }
+  .admin-scope :where(a) { color: inherit; text-decoration: inherit; }
+  .admin-scope :where(ol, ul) { list-style: none; }
+  .admin-scope :where(img, svg) { display: block; }
+  .admin-scope :where(table) { border-collapse: collapse; text-indent: 0; }
+  .admin-scope :where(h1, h2, h3, h4) { font-size: inherit; font-weight: inherit; }
+  .admin-scope :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .admin-scope ::placeholder { color: var(--muted-foreground); opacity: 1; }
+}
