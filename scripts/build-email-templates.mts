@@ -10,8 +10,12 @@ const confirm = emailLayout({
   paragraphs: [
     "Thanks for signing up with QuickTopUpGh! Tap the button below to confirm your email and activate your account.",
   ],
-  // Supabase fills this in with the real confirmation link.
-  button: { label: "Confirm my account", href: "{{ .ConfirmationURL }}" },
+  // Supabase fills in the token; /auth/confirm checks it on the server, so the
+  // link works on any device and finishes on the welcome page.
+  button: {
+    label: "Confirm my account",
+    href: "{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/welcome",
+  },
   footnote: "Didn't sign up? You can safely ignore this email.",
 });
 

@@ -15,8 +15,12 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(params.get("error") === "auth" ? "That sign-in link has expired. Please try again." : "");
-  const [info, setInfo] = useState("");
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState(
+    params.get("error") === "link"
+      ? "That link has already been used or has expired. If you were confirming your email, it's probably done — just log in below."
+      : "",
+  );
   const [busy, setBusy] = useState(false);
 
   const callbackUrl = (to = next) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(to)}`;

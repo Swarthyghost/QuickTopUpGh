@@ -1,46 +1,24 @@
 import { NextResponse, after } from "next/server";
-import { welcomeEmail } from "@/lib/emails/layout";
-import { emailEnabled, sendEmail } from "@/lib/emails/send";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { emailEnabled } from "@/lib/emails/send";
+import { sendWelcomeOnce } from "@/lib/emails/welcome";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
-// Finishes email confirmation and Google sign-in, then returns the user to the site.
+// Finishes Google sign-in (and older-style email links), then returns the user to the site.
+// This flow only works in the browser that started it; email links use /auth/confirm instead.
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  const next = url.searchParams.get("next") ?? "/";
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
 
   if (code) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       const user = data.user;
-      if (user?.email && emailEnabled()) {
-        // Send after the redirect so the user isn't kept waiting.
-        after(() => sendWelcomeOnce(user.id, user.email!));
-      }
-      return NextResponse.redirect(new URL(safeNext, url.origin));
+      // Send after the redirect so the user isn't kept waiting.
+      if (user?.email && emailEnabled()) after(() => sendWelcomeOnce(user.id, user.email!));
+      return NextResponse.redirect(new URL(safeNext(url.searchParams.get("next")), url.origin));
     }
   }
-  return NextResponse.redirect(new URL("/login?error=auth", url.origin));
-}
-
-// Claims the profile's welcome slot first, so the email goes out at most once.
-async function sendWelcomeOnce(userId: string, email: string) {
-  const admin = createAdminClient();
-  const { data: claimed } = await admin
-    .from("profiles")
-    .update({ welcome_sent_at: new Date().toISOString() })
-    .eq("id", userId)
-    .is("welcome_sent_at", null)
-    .select("username")
-    .maybeSingle();
-  if (!claimed) return;
-
-  const sent = await sendEmail(email, welcomeEmail(claimed.username));
-  if (!sent) {
-    // Release the slot so the next sign-in can retry.
-    await admin.from("profiles").update({ welcome_sent_at: null }).eq("id", userId);
-  }
+  return NextResponse.redirect(new URL("/login?error=link", url.origin));
 }
