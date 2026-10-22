@@ -1,20 +1,20 @@
 "use client";
 
-import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { DATA_BUNDLES, NETWORK_KEYS, cedi, checkPhone, type Bundle, type NetworkKey } from "@/lib/catalog";
-import { checkout } from "@/lib/checkout";
+import { DATA_BUNDLES, cedi, checkPhone, type Bundle, type NetworkKey } from "@/lib/catalog";
+import { placeOrder } from "@/lib/checkout";
+import { NetworkPicker } from "./NetworkPicker";
+import { PayButtons, submittedMethod } from "./PayButtons";
 import { PhoneField } from "./PhoneField";
 import { useToast } from "./Toast";
 
-const LOGOS: Record<NetworkKey, { src: string; label: string }> = {
-  mtn: { src: "/assets/logo-mtn.jpg", label: "MTN" },
-  at: { src: "/assets/logo-at.jpg", label: "AT iShare" },
-  telecel: { src: "/assets/logo-telecel.png", label: "Telecel" },
-};
+const LABELS: Record<NetworkKey, string> = { mtn: "MTN", at: "AT iShare", telecel: "Telecel" };
 
 export function DataForm() {
   const toast = useToast();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
   const [network, setNetwork] = useState<NetworkKey | null>(null);
   const [bundle, setBundle] = useState<Bundle | null>(null);
   const [phone, setPhone] = useState("");
@@ -31,7 +31,7 @@ export function DataForm() {
     setErrors((e) => ({ ...e, bundle: "" }));
   }
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!network) return;
     if (!bundle) {
@@ -47,33 +47,30 @@ export function DataForm() {
       return;
     }
 
-    checkout({ type: "data", network, bundle: bundle.size, amount: bundle.price, phone }, toast);
+    const method = submittedMethod(e);
+    setBusy(true);
+    const result = await placeOrder({ type: "data", network, bundle: bundle.size, phone }, method);
+    if (!result.ok) {
+      setBusy(false);
+      toast(result.error);
+      return;
+    }
+    if (result.redirecting) return;
+
+    setBusy(false);
+    toast(`Order placed: ${bundle.size} to ${phone}.`);
+    router.refresh();
     setNetwork(null);
     setBundle(null);
     setPhone("");
   }
 
   return (
-    <form className="buy-form buy-form--data" data-net={network ?? undefined} onSubmit={onSubmit} noValidate>
-      <div className="logo-picker" role="radiogroup" aria-label="Choose network">
-        {NETWORK_KEYS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            className="logo-btn"
-            role="radio"
-            aria-checked={network === key}
-            data-net={key}
-            onClick={() => selectNetwork(key)}
-          >
-            <Image src={LOGOS[key].src} alt="" width={200} height={200} />
-            <span>{LOGOS[key].label}</span>
-          </button>
-        ))}
-      </div>
+    <form className="buy-form buy-form--picker" data-net={network ?? undefined} onSubmit={onSubmit} noValidate>
+      <NetworkPicker value={network} onChange={selectNetwork} labels={LABELS} />
 
       {network && (
-        <div className="data-steps" key={network}>
+        <div className="form-steps" key={network}>
           <p className="step-label">Choose a bundle</p>
           <p className="price-range">
             From <strong>{cedi(Math.min(...prices))}</strong> – <strong>{cedi(Math.max(...prices))}</strong>
@@ -118,7 +115,7 @@ export function DataForm() {
             }}
           />
 
-          <button type="submit" className="btn btn--primary btn--block">Buy Data</button>
+          <PayButtons label="Buy Data" busy={busy} />
         </div>
       )}
     </form>

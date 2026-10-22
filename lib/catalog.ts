@@ -48,10 +48,43 @@ export function checkPhone(phone: string, network: NetworkKey | null): PhoneChec
   return { ok: true };
 }
 
-export type Order = {
+export const sizeToGb = (size: string) => Number(size.replace(/GB$/i, ""));
+
+// What the browser sends; prices are always recomputed on the server.
+export type OrderRequest =
+  | { type: "airtime"; network: NetworkKey; amount: number; phone: string }
+  | { type: "data"; network: NetworkKey; bundle: string; phone: string };
+
+export type PricedOrder = {
   type: "airtime" | "data";
   network: NetworkKey;
-  bundle?: string;
+  bundle: string | null;
+  dataGb: number | null;
   amount: number;
   phone: string;
 };
+
+// Validates an order request against the catalogue and returns its real price.
+export function priceOrder(input: unknown): PricedOrder | { error: string } {
+  const o = input as Partial<Record<string, unknown>>;
+  const network = o?.network as NetworkKey;
+  if (!NETWORK_KEYS.includes(network)) return { error: "Choose a network." };
+  const phone = String(o.phone ?? "");
+  const phoneCheck = checkPhone(phone, network);
+  if (!phoneCheck.ok) return { error: phoneCheck.msg };
+
+  if (o.type === "airtime") {
+    const amount = Math.round(Number(o.amount) * 100) / 100;
+    if (!(amount >= 1 && amount <= AIRTIME_MAX)) return { error: `Enter an amount between GHS1 and GHS${AIRTIME_MAX}.` };
+    return { type: "airtime", network, bundle: null, dataGb: null, amount, phone };
+  }
+  if (o.type === "data") {
+    const bundle = DATA_BUNDLES[network].find((b) => b.size === o.bundle);
+    if (!bundle) return { error: "Choose a data bundle." };
+    return { type: "data", network, bundle: bundle.size, dataGb: sizeToGb(bundle.size), amount: bundle.price, phone };
+  }
+  return { error: "Unknown order type." };
+}
+
+export const WALLET_MIN = 5;
+export const WALLET_MAX = 5000;

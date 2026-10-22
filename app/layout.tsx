@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import Link from "next/link";
+import { BottomNav, Header } from "@/components/Nav";
+import { SessionProvider } from "@/components/Session";
+import { ToastProvider } from "@/components/Toast";
+import { cookies } from "next/headers";
+import { getViewer } from "@/lib/supabase/server";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -24,10 +30,29 @@ export const viewport: Viewport = {
   themeColor: "#111318",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const viewer = await getViewer();
+  // Saved choice from the theme switch; without one, CSS follows the device setting.
+  const saved = (await cookies()).get("theme")?.value;
+  const theme = saved === "dark" || saved === "light" ? saved : undefined;
+
   return (
-    <html lang="en" className={jakarta.variable}>
-      <body>{children}</body>
+    <html lang="en" className={jakarta.variable} data-theme={theme}>
+      <body>
+        <SessionProvider viewer={viewer}>
+          <ToastProvider>
+            <Header />
+            {children}
+            <footer className="footer">
+              <div className="container footer__inner">
+                <Link href="/" className="logo">Quick<span>TopUp</span>Gh</Link>
+                <p>&copy; {new Date().getFullYear()} QuickTopUpGh. All rights reserved.</p>
+              </div>
+            </footer>
+            <BottomNav />
+          </ToastProvider>
+        </SessionProvider>
+      </body>
     </html>
   );
 }
