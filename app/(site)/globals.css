@@ -146,6 +146,45 @@ p { margin: 0; }
 .header .icon-btn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: #fff; }
 .header .icon-btn:hover { border-color: var(--yellow); color: var(--yellow); }
 
+/* Desktop: the top menu floats as a liquid-glass bar (matches the phone bottom menu). */
+@media (min-width: 961px) {
+  .header {
+    top: 12px; margin: 12px auto 0; width: min(1160px, 100% - 32px); border-radius: 24px;
+    isolation: isolate; color: var(--text);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-shine), inset 0 -1px 0 rgba(255, 255, 255, .06);
+  }
+  .header::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg, var(--glass-shine) 0%, transparent 60%); opacity: .6;
+  }
+  .header__inner.container { width: 100%; padding: 0 12px 0 22px; }
+  .header .logo { color: var(--text); }
+  .header .logo span { color: var(--yellow-dark); }
+  :root[data-theme="dark"] .header .logo span { color: var(--yellow); }
+  .header__nav a { color: var(--glass-text); }
+  .header__nav a:hover { color: var(--glass-text-active); background: color-mix(in srgb, var(--glass-text) 10%, transparent); }
+  .header__nav a.is-active {
+    color: var(--on-yellow);
+    background: linear-gradient(180deg, rgba(255, 224, 102, .95) 0%, rgba(255, 204, 0, .88) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(0, 0, 0, .08), 0 4px 12px rgba(255, 204, 0, .3);
+  }
+  .header .icon-btn {
+    background: color-mix(in srgb, var(--surface) 35%, transparent);
+    border-color: var(--glass-edge); color: var(--text);
+  }
+  .header .icon-btn:hover { border-color: var(--yellow); color: var(--text); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (min-width: 961px) { .header { background: var(--surface); } }
+}
+@media (min-width: 961px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .header .logo span { color: var(--yellow); }
+}
+
 /* ===== Bottom nav (phones): liquid glass ===== */
 :root {
   --glass-bg: rgba(255, 255, 255, .55);
