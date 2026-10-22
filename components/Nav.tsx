@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./Icons";
+import { LogoMark } from "./LogoMark";
 import { useViewer } from "./Session";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -25,7 +26,7 @@ export function Header() {
   return (
     <header className="header">
       <div className="container header__inner">
-        <Link href="/" className="logo">Quick<span>TopUp</span>Gh</Link>
+        <Link href="/" className="logo" aria-label="QuickTopUpGh home"><LogoMark className="logo__mark" /><span className="logo__text">Quick<span>TopUp</span>Gh</span></Link>
 
         <nav className="header__nav" aria-label="Main">
           {NAV.map((n) => (

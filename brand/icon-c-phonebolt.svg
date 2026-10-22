@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="QuickTopUpGh">
+  <rect width="120" height="120" rx="28" fill="#FFCC00"/>
+  <!-- phone with an instant-charge bolt -->
+  <rect x="34" y="18" width="52" height="84" rx="13" fill="none" stroke="#111318" stroke-width="9"/>
+  <rect x="52" y="27" width="16" height="4" rx="2" fill="#111318"/>
+  <path d="M64 38 L46 64 L58 64 L54 84 L74 56 L62 56 Z" fill="#111318"/>
+</svg>

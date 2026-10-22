@@ -133,8 +133,9 @@ p { margin: 0; }
   color: #fff;
 }
 .header__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.logo { font-weight: 800; font-size: 1.3rem; color: #fff; letter-spacing: -.02em; }
-.logo span { color: var(--yellow); }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.3rem; color: #fff; letter-spacing: -.02em; }
+.logo__mark { width: 34px; height: 34px; flex: none; border-radius: 9px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+.logo__text > span { color: var(--yellow); }
 .header__nav { display: flex; gap: 4px; }
 .header__nav a {
   padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: .92rem;
@@ -163,8 +164,8 @@ p { margin: 0; }
   }
   .header__inner.container { width: 100%; padding: 0 12px 0 22px; }
   .header .logo { color: var(--text); }
-  .header .logo span { color: var(--yellow-dark); }
-  :root[data-theme="dark"] .header .logo span { color: var(--yellow); }
+  .header .logo__text > span { color: var(--yellow-dark); }
+  :root[data-theme="dark"] .header .logo__text > span { color: var(--yellow); }
   .header__nav a { color: var(--glass-text); }
   .header__nav a:hover { color: var(--glass-text-active); background: color-mix(in srgb, var(--glass-text) 10%, transparent); }
   .header__nav a.is-active {
@@ -182,7 +183,7 @@ p { margin: 0; }
   @media (min-width: 961px) { .header { background: var(--surface); } }
 }
 @media (min-width: 961px) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .header .logo span { color: var(--yellow); }
+  :root:not([data-theme="light"]) .header .logo__text > span { color: var(--yellow); }
 }
 
 /* ===== Bottom nav (phones): liquid glass ===== */

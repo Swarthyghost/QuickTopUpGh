@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 import { Toaster } from "sonner";
 import { lockAdmin } from "@/app/admin-pin/actions";
 import type { Staff } from "@/lib/admin/auth";
+import { LogoMark } from "@/components/LogoMark";
 import { useAdminTheme } from "./theme";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -64,9 +65,8 @@ function NavLinks({ attention, collapsed, onNavigate }: { attention: number; col
 function Logo({ short }: { short?: boolean }) {
   return (
     <Link href="/admin" className="flex h-16 items-center gap-2 px-5 font-extrabold tracking-tight">
-      {short ? (
-        <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">Q</span>
-      ) : (
+      <LogoMark size={32} className="shrink-0 rounded-[9px] ring-1 ring-border" />
+      {!short && (
         <span>Quick<span className="text-primary">TopUp</span>Gh <span className="ml-1 text-xs font-semibold text-muted-foreground">Admin</span></span>
       )}
     </Link>

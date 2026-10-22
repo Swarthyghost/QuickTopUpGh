@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/LogoMark";
 import { BottomNav, Header } from "@/components/Nav";
 import { SessionProvider } from "@/components/Session";
 import { ToastProvider } from "@/components/Toast";
@@ -16,7 +17,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {children}
         <footer className="footer">
           <div className="container footer__inner">
-            <Link href="/" className="logo">Quick<span>TopUp</span>Gh</Link>
+            <Link href="/" className="logo" aria-label="QuickTopUpGh home"><LogoMark className="logo__mark" /><span className="logo__text">Quick<span>TopUp</span>Gh</span></Link>
             <p>&copy; {new Date().getFullYear()} QuickTopUpGh. All rights reserved.</p>
           </div>
         </footer>

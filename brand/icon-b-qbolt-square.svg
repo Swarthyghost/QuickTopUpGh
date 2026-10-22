@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="QuickTopUpGh">
+  <rect width="120" height="120" fill="#111318"/>
+  <!-- "Q" ring with a lightning-bolt tail -->
+  <circle cx="56" cy="56" r="28" fill="none" stroke="#FFCC00" stroke-width="13"/>
+  <path d="M74 64 L94 64 L82 80 L100 80 L66 108 L76 88 L60 88 Z" fill="#FFCC00" stroke="#111318" stroke-width="4" stroke-linejoin="round"/>
+</svg>

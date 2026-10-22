@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="QuickTopUpGh">
+  <rect width="120" height="120" rx="28" fill="#FFCC00"/>
+  <!-- rising signal bars + top-up arrow -->
+  <rect x="24" y="72" width="16" height="24" rx="5" fill="#111318"/>
+  <rect x="48" y="56" width="16" height="40" rx="5" fill="#111318"/>
+  <path d="M76 96V58" stroke="#111318" stroke-width="16" stroke-linecap="round"/>
+  <path d="M60 46 L80 24 L100 46" fill="none" stroke="#111318" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
