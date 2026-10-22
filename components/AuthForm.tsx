@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { PasswordField } from "./PasswordField";
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const GOOGLE_ON = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "on";
@@ -18,7 +19,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [error, setError] = useState("");
   const [info, setInfo] = useState(
     params.get("error") === "link"
-      ? "That link has already been used or has expired. If you were confirming your email, it's probably done — just log in below."
+      ? "That link has already been used or has expired. If you were confirming your email, it's probably done — just log in below. For a password reset, request a new link."
       : "",
   );
   const [busy, setBusy] = useState(false);
@@ -111,19 +112,17 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           )}
           <div className="field">
             <label htmlFor="email">Email</label>
-            <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <input id="email" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
-          <div className="field">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              autoComplete={isSignup ? "new-password" : "current-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
+          <PasswordField
+            id="password"
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            autoComplete={isSignup ? "new-password" : "current-password"}
+            hint={isSignup ? "At least 8 characters." : undefined}
+          />
+          {!isSignup && <Link href="/forgot-password" className="auth-card__forgot">Forgot password?</Link>}
 
           {error && <p className="form-msg is-error" role="alert">{error}</p>}
           {info && <p className="form-msg is-info" role="status">{info}</p>}
