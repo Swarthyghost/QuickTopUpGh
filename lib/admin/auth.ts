@@ -1,14 +1,17 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { PIN_COOKIE, isValidPinToken } from "./pin";
 
 export type StaffRole = "support" | "owner";
 export type Staff = { id: string; email: string; username: string; role: StaffRole };
 
-// Reads the signed-in user's role from the database (never from the client).
-export async function getStaff(): Promise<Staff | null> {
+// Reads the signed-in user's role from the database (never from the client). Does not check the PIN;
+// only the PIN screen should use this directly.
+export async function getStaffIdentity(): Promise<Staff | null> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
@@ -18,14 +21,27 @@ export async function getStaff(): Promise<Staff | null> {
   return { id: user.id, email: user.email ?? "", username: profile.username, role: profile.role };
 }
 
+export async function hasValidPin(staff: Staff) {
+  return isValidPinToken((await cookies()).get(PIN_COOKIE)?.value, staff.id);
+}
+
+// Staff who have also entered their admin PIN on this device (valid 12 hours).
+export async function getStaff(): Promise<Staff | null> {
+  const staff = await getStaffIdentity();
+  if (!staff || !(await hasValidPin(staff))) return null;
+  return staff;
+}
+
 const allowed = (staff: Staff | null, need: StaffRole) =>
   !!staff && (need === "support" || staff.role === "owner");
 
-// For admin pages: guests go to login, customers go home.
+// For admin pages: customers go home, staff without a valid PIN go to the PIN screen.
 export async function requireStaffPage(need: StaffRole = "support"): Promise<Staff> {
-  const staff = await getStaff();
-  if (!allowed(staff, need)) redirect(staff ? "/admin" : "/");
-  return staff!;
+  const identity = await getStaffIdentity();
+  if (!identity) redirect("/");
+  if (!(await hasValidPin(identity))) redirect("/admin-pin");
+  if (!allowed(identity, need)) redirect("/admin");
+  return identity;
 }
 
 export class Forbidden extends Error {}

@@ -1,10 +1,11 @@
 "use client";
 
-import { AlertTriangle, LayoutDashboard, Menu, Moon, Package, PanelLeftClose, PanelLeftOpen, Receipt, Search, Sun, Wallet } from "lucide-react";
+import { AlertTriangle, LayoutDashboard, Lock, Menu, Moon, Package, PanelLeftClose, PanelLeftOpen, Receipt, Search, Sun, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Toaster } from "sonner";
+import { lockAdmin } from "@/app/admin-pin/actions";
 import type { Staff } from "@/lib/admin/auth";
 import { useAdminTheme } from "./theme";
 import { Badge } from "./ui/badge";
@@ -131,6 +132,12 @@ export function AdminShell({ staff, attention, initialCollapsed, children }: {
           </form>
 
           <div className="ml-auto flex items-center gap-2">
+            <Button
+              variant="ghost" size="icon" aria-label="Lock admin" title="Lock admin (asks for your PIN again)"
+              onClick={async () => { await lockAdmin(); router.push("/admin-pin"); }}
+            >
+              <Lock />
+            </Button>
             <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle light and dark mode">
               {theme === "dark" ? <Sun /> : <Moon />}
             </Button>
