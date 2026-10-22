@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Refreshes the Supabase session cookie on every page request.
+// Refreshes the Supabase session cookie on every page request and guards /admin.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -21,7 +21,21 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  // /admin: first line of defence. Every admin page, action and API also re-checks the role server-side.
+  if (request.nextUrl.pathname.startsWith("/admin")) {
+    if (!user) {
+      const login = new URL("/login", request.url);
+      login.searchParams.set("next", request.nextUrl.pathname);
+      return NextResponse.redirect(login);
+    }
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+    if (profile?.role !== "support" && profile?.role !== "owner") {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+  }
+
   return response;
 }
 

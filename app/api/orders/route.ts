@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { priceOrder } from "@/lib/catalog";
 import { initializePayment, newReference, paystackEnabled, PAYMENTS_OFF_MSG } from "@/lib/paystack";
+import { priceOrder } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,7 +8,7 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
-  const order = priceOrder(body?.order);
+  const order = await priceOrder(body?.order);
   if ("error" in order) return fail(order.error);
 
   const method = body?.method === "wallet" ? "wallet" : "paystack";
@@ -27,6 +27,8 @@ export async function POST(request: Request) {
       p_amount: order.amount,
       p_phone: order.phone,
       p_reference: reference,
+      p_product: order.productId,
+      p_cost: order.cost,
     });
     if (error?.message.includes("INSUFFICIENT_BALANCE")) return fail("Your wallet balance is too low for this order.", 402);
     if (error) return fail("Could not place the order. Please try again.", 500);
@@ -35,7 +37,8 @@ export async function POST(request: Request) {
 
   if (!paystackEnabled()) return fail(PAYMENTS_OFF_MSG, 503);
 
-  const { error } = await createAdminClient().from("orders").insert({
+  const admin = createAdminClient();
+  const { data: created, error } = await admin.from("orders").insert({
     user_id: user?.id ?? null,
     type: order.type,
     network: order.network,
@@ -45,8 +48,11 @@ export async function POST(request: Request) {
     phone: order.phone,
     payment_method: "paystack",
     reference,
-  });
-  if (error) return fail("Could not start the order. Please try again.", 500);
+    product_id: order.productId,
+    cost_price: order.cost,
+  }).select("id").single();
+  if (error || !created) return fail("Could not start the order. Please try again.", 500);
+  await admin.from("order_events").insert({ order_id: created.id, type: "created", message: "Awaiting Paystack payment" });
 
   try {
     const url = await initializePayment({

@@ -19,13 +19,8 @@ export async function POST(request: Request) {
   if (!paystackEnabled()) return fail(PAYMENTS_OFF_MSG, 503);
 
   const reference = newReference("TOP");
-  const { error } = await createAdminClient().from("wallet_transactions").insert({
-    user_id: user.id,
-    kind: "credit",
-    amount,
-    reference,
-    description: "Wallet top-up",
-  });
+  // A pending intent; the ledger is only credited once Paystack confirms (settle_payment).
+  const { error } = await createAdminClient().from("wallet_topups").insert({ user_id: user.id, amount, reference });
   if (error) return fail("Could not start the top-up. Please try again.", 500);
 
   try {

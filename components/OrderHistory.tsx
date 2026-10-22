@@ -70,16 +70,17 @@ export function OrderHistory() {
   const [to, setTo] = useState("");
   const [kind, setKind] = useState<"all" | "data" | "airtime">("all");
   const [phone, setPhone] = useState("");
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  // Results are tagged with the query they answer; "loading" means the latest query hasn't answered yet.
+  const queryKey = `${range}|${from}|${to}|${reload}`;
+  const [result, setResult] = useState<{ key: string; orders: Order[]; error: string }>({ key: "", orders: [], error: "" });
+  const loading = result.key !== queryKey;
+  const orders = result.orders;
+  const error = loading ? "" : result.error;
 
   useEffect(() => {
     if (range === "custom" && !from && !to) return;
     let cancelled = false;
-    setLoading(true);
-    setError("");
 
     const [start, end] = rangeBounds(range, from, to);
     let query = createClient()
@@ -93,14 +94,16 @@ export function OrderHistory() {
 
     query.then(({ data, error }) => {
       if (cancelled) return;
-      if (error) setError("Couldn't load your orders. Please refresh.");
-      setOrders((data ?? []) as Order[]);
-      setLoading(false);
+      setResult({
+        key: queryKey,
+        orders: (data ?? []) as Order[],
+        error: error ? "Couldn't load your orders. Please refresh." : "",
+      });
     });
     return () => {
       cancelled = true;
     };
-  }, [range, from, to, reload]);
+  }, [range, from, to, reload, queryKey]);
 
   const shown = useMemo(
     () => orders.filter((o) => (kind === "all" || o.type === kind) && o.phone.includes(phone)),

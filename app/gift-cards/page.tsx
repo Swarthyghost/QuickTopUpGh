@@ -1,8 +1,11 @@
 import { ComingSoonGrid } from "@/components/ComingSoonGrid";
+import { getCategoryState } from "@/lib/products";
 
 export const metadata = { title: "Gift Cards — QuickTopUpGh" };
 
-export default function GiftCardsPage() {
+export default async function GiftCardsPage() {
+  const live = (await getCategoryState("gift_cards")) === "live";
+
   return (
     <main className="page container">
       <div className="section__head">
@@ -10,6 +13,7 @@ export default function GiftCardsPage() {
         <p>US gift cards for shopping, music and gaming.</p>
       </div>
       <ComingSoonGrid
+        live={live}
         items={[
           { name: "Amazon", detail: "Amazon.com gift card.", icon: "gift", tag: "USA only" },
           { name: "iTunes", detail: "Apple / iTunes gift card.", icon: "gift", tag: "USA only" },

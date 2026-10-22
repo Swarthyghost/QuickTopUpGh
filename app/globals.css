@@ -116,6 +116,13 @@ p { margin: 0; }
   cursor: pointer; transition: border-color .2s ease, transform .15s ease;
 }
 .icon-btn:hover { border-color: var(--text); }
+.theme-toggle__sun { display: none; }
+:root[data-theme="dark"] .theme-toggle__sun { display: block; }
+:root[data-theme="dark"] .theme-toggle__moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle__sun { display: block; }
+  :root:not([data-theme="light"]) .theme-toggle__moon { display: none; }
+}
 .icon-btn:active { transform: scale(.94); }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
@@ -319,7 +326,9 @@ p { margin: 0; }
 }
 .logo-btn img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
 .logo-btn[data-net="at"] img { object-position: center 62%; }
-.logo-btn:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.logo-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: var(--shadow); }
+.logo-btn:disabled { cursor: not-allowed; opacity: .55; filter: grayscale(1); }
+.logo-btn__off { font-size: .7rem; font-weight: 700; color: var(--bad); line-height: 1.2; }
 .logo-btn[aria-checked="true"] { box-shadow: var(--shadow-hover); }
 .logo-btn[data-net="mtn"][aria-checked="true"] { border-color: var(--mtn); background: var(--mtn); color: var(--on-yellow); }
 .logo-btn[data-net="at"][aria-checked="true"] { border-color: transparent; background: linear-gradient(120deg, var(--at), #0033a0); color: #fff; }
@@ -388,6 +397,7 @@ p { margin: 0; }
 .soon-card p { color: var(--text-soft); font-size: .92rem; margin-top: 2px; }
 .soon-card__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--yellow); color: var(--on-yellow); }
 .soon-card__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.soon-badge--live { background: color-mix(in srgb, var(--ok) 15%, transparent) !important; border-color: transparent !important; color: var(--ok) !important; }
 .soon-badge--tag { background: var(--yellow) !important; border-color: var(--yellow) !important; color: var(--on-yellow) !important; }
 .soon-badge {
   align-self: flex-start; padding: 4px 12px; border-radius: 999px;

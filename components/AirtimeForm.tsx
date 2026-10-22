@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { AIRTIME_MAX, cedi, checkPhone, type NetworkKey } from "@/lib/catalog";
+import { AIRTIME_MAX, cedi, checkPhone, type NetworkKey, type NetworkSwitches } from "@/lib/catalog";
 import { placeOrder } from "@/lib/checkout";
 import { NetworkPicker } from "./NetworkPicker";
 import { PayButtons, submittedMethod } from "./PayButtons";
@@ -11,7 +11,7 @@ import { useToast } from "./Toast";
 
 const LABELS: Record<NetworkKey, string> = { mtn: "MTN", at: "AirtelTigo", telecel: "Telecel" };
 
-export function AirtimeForm() {
+export function AirtimeForm({ networksOn }: { networksOn: NetworkSwitches }) {
   const toast = useToast();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -60,7 +60,7 @@ export function AirtimeForm() {
 
   return (
     <form className="buy-form buy-form--picker" data-net={network ?? undefined} onSubmit={onSubmit} noValidate>
-      <NetworkPicker value={network} onChange={setNetwork} labels={LABELS} />
+      <NetworkPicker value={network} onChange={setNetwork} labels={LABELS} networksOn={networksOn} />
 
       {network && (
         <div className="form-steps" key={network}>

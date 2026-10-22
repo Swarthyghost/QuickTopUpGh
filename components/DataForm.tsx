@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { DATA_BUNDLES, cedi, checkPhone, type Bundle, type NetworkKey } from "@/lib/catalog";
+import { cedi, checkPhone, type Bundle, type NetworkKey, type NetworkSwitches } from "@/lib/catalog";
 import { placeOrder } from "@/lib/checkout";
 import { NetworkPicker } from "./NetworkPicker";
 import { PayButtons, submittedMethod } from "./PayButtons";
@@ -11,7 +11,7 @@ import { useToast } from "./Toast";
 
 const LABELS: Record<NetworkKey, string> = { mtn: "MTN", at: "AT iShare", telecel: "Telecel" };
 
-export function DataForm() {
+export function DataForm({ bundlesByNetwork, networksOn }: { bundlesByNetwork: Record<NetworkKey, Bundle[]>; networksOn: NetworkSwitches }) {
   const toast = useToast();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -22,7 +22,7 @@ export function DataForm() {
   const firstSizeRef = useRef<HTMLButtonElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
 
-  const bundles = network ? DATA_BUNDLES[network] : [];
+  const bundles = network ? bundlesByNetwork[network] : [];
   const prices = bundles.map((b) => b.price);
 
   function selectNetwork(key: NetworkKey) {
@@ -67,14 +67,18 @@ export function DataForm() {
 
   return (
     <form className="buy-form buy-form--picker" data-net={network ?? undefined} onSubmit={onSubmit} noValidate>
-      <NetworkPicker value={network} onChange={selectNetwork} labels={LABELS} />
+      <NetworkPicker value={network} onChange={selectNetwork} labels={LABELS} networksOn={networksOn} />
 
       {network && (
         <div className="form-steps" key={network}>
           <p className="step-label">Choose a bundle</p>
-          <p className="price-range">
-            From <strong>{cedi(Math.min(...prices))}</strong> – <strong>{cedi(Math.max(...prices))}</strong>
-          </p>
+          {prices.length > 0 ? (
+            <p className="price-range">
+              From <strong>{cedi(Math.min(...prices))}</strong> – <strong>{cedi(Math.max(...prices))}</strong>
+            </p>
+          ) : (
+            <p className="price-range">No bundles are available for this network right now.</p>
+          )}
 
           <div className="size-picker" role="radiogroup" aria-label="Choose bundle size">
             {bundles.map((b, i) => (
