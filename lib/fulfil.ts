@@ -83,3 +83,29 @@ export async function applySupplierStatus(
   }
   return true;
 }
+
+const FOLLOW_UP_CHECKS = 5;
+const FOLLOW_UP_GAP_MS = 10_000;
+
+// Webhooks are fire-and-forget, so after sending an order we also ask the supplier for its
+// status a few times (~50s). Most orders finish well inside that; "Check status" covers the rest.
+export async function followUpOrder(orderId: string) {
+  const admin = createAdminClient();
+  for (let i = 0; i < FOLLOW_UP_CHECKS; i++) {
+    await new Promise((r) => setTimeout(r, FOLLOW_UP_GAP_MS));
+    const { data: o } = await admin.from("orders").select("status, supplier, supplier_ref, refund_status").eq("id", orderId).single();
+    if (!o?.supplier_ref || o.refund_status || !["processing", "queued"].includes(o.status)) return;
+
+    const supplier = getSupplier(o.supplier);
+    if (!supplier.connected) return;
+    try {
+      const { status, raw } = await supplier.checkStatus(o.supplier_ref);
+      if (status === "delivered" || status === "failed") {
+        await applySupplierStatus(orderId, status, status === "delivered" ? `Delivered (confirmed by ${supplier.name})` : `Failed at ${supplier.name}`, raw);
+        return;
+      }
+    } catch (e) {
+      console.warn("Order follow-up check failed", orderId, e);
+    }
+  }
+}

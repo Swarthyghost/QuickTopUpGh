@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { dispatchOrder } from "@/lib/fulfil";
+import { dispatchOrder, followUpOrder } from "@/lib/fulfil";
 import { initializePayment, newReference, paystackEnabled, PAYMENTS_OFF_MSG } from "@/lib/paystack";
 import { priceOrder } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -38,7 +38,10 @@ export async function POST(request: Request) {
     });
     if (error?.message.includes("INSUFFICIENT_BALANCE")) return fail("Your wallet balance is too low for this order.", 402);
     if (error) return fail("Could not place the order. Please try again.", 500);
-    after(() => dispatchOrder(orderId as string));
+    after(async () => {
+      await dispatchOrder(orderId as string);
+      await followUpOrder(orderId as string);
+    });
     return NextResponse.json({ ok: true, reference });
   }
 

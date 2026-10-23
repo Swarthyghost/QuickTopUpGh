@@ -19,7 +19,10 @@ export async function POST(request: Request) {
   if (!SECRETS.length) return new NextResponse(null, { status: 404 });
 
   const raw = await request.text();
-  if (!signedBy(raw, request.headers.get("x-kft-signature"))) return new NextResponse(null, { status: 401 });
+  if (!signedBy(raw, request.headers.get("x-kft-signature"))) {
+    console.warn("KingFlexy webhook rejected: bad signature (check the webhook secrets in Vercel)");
+    return new NextResponse(null, { status: 401 });
+  }
 
   const event = JSON.parse(raw) as { event?: string; product?: string; reference?: string; status?: string; detail?: { reason?: string } };
   if ((event.product !== "data" && event.product !== "airtime") || !event.reference) {
@@ -30,7 +33,10 @@ export async function POST(request: Request) {
     .from("orders").select("id")
     .eq("supplier", "kingflexy").eq("supplier_ref", `${event.product}:${event.reference}`)
     .maybeSingle();
-  if (!order) return NextResponse.json({ received: true, ignored: true });
+  if (!order) {
+    console.warn("KingFlexy webhook for an unknown order", event.product, event.reference);
+    return NextResponse.json({ received: true, ignored: true });
+  }
 
   // "refunded" means KingFlexy refunded our KingFlexy wallet; the customer still needs a refund from us.
   if (event.status === "completed") {

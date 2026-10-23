@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { Forbidden, audit, requireStaff, type StaffRole } from "@/lib/admin/auth";
-import { applySupplierStatus, dispatchOrder } from "@/lib/fulfil";
+import { after } from "next/server";
+import { applySupplierStatus, dispatchOrder, followUpOrder } from "@/lib/fulfil";
 import { getSupplier } from "@/lib/suppliers";
 import { paystackEnabled, refundPayment } from "@/lib/paystack";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -56,6 +57,7 @@ export async function retryDelivery(orderId: string, reason: string) {
 
     await createAdminClient().from("order_events").insert({ order_id: orderId, type: "retry", message: why, created_by: staff.id });
     const result = await dispatchOrder(orderId, staff.id);
+    after(() => followUpOrder(orderId));
     await audit({ admin: staff, action: "order.retry", entity: "order", entityId: orderId, reason: why, before, after: await snapshot(orderId) });
     return { ok: true, message: result ? `Retry sent: ${result.message}.` : "Retry sent." };
   });

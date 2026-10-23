@@ -1,5 +1,6 @@
 import "server-only";
-import { dispatchOrder } from "./fulfil";
+import { after } from "next/server";
+import { dispatchOrder, followUpOrder } from "./fulfil";
 import { createAdminClient } from "./supabase/admin";
 import { verifyPayment } from "./paystack";
 
@@ -16,7 +17,10 @@ export async function settlePayment(reference: string) {
   if (error) throw error;
   if (data === "order") {
     const { data: o } = await admin.from("orders").select("id").eq("reference", reference).single();
-    if (o) await dispatchOrder(o.id);
+    if (o) {
+      await dispatchOrder(o.id);
+      after(() => followUpOrder(o.id));
+    }
   }
   return { ok: data !== "unknown", kind: data as "order" | "topup" | "already" | "unknown" };
 }
