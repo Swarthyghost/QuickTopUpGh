@@ -4,6 +4,7 @@ import { initializePayment, newReference, paystackEnabled, PAYMENTS_OFF_MSG } fr
 import { priceOrder } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { getSupplier } from "@/lib/suppliers";
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -11,6 +12,10 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const order = await priceOrder(body?.order);
   if ("error" in order) return fail(order.error);
+
+  // Before any money moves: can the supplier deliver to this number right now?
+  const deliverable = await getSupplier().canDeliver?.(order);
+  if (deliverable && !deliverable.ok) return fail(deliverable.message, 422);
 
   const method = body?.method === "wallet" ? "wallet" : "paystack";
   const supabase = await createClient();

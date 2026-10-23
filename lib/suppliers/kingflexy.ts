@@ -41,7 +41,7 @@ async function call(product: Product, path: string, init?: RequestInit): Promise
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     headers: { Authorization: key, "Content-Type": "application/json", ...init?.headers },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: init?.signal ?? AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });
   const body = await res.json().catch(() => null);
@@ -135,6 +135,26 @@ export const kingflexySupplier: SupplierAdapter = {
   async checkStatus(supplierRef) {
     const { status, raw } = await lookup(supplierRef);
     return { status: status ?? "failed", raw };
+  },
+
+  // MTN data only goes to numbers registered with the supplier. An unregistered number is
+  // submitted for registration automatically, so the customer can try again later.
+  // Fails open (outage, rate limit): the purchase re-checks the number anyway.
+  async canDeliver(order) {
+    if (order.type !== "data" || order.network !== "mtn" || !process.env.KINGFLEXY_API_KEY) return { ok: true };
+    try {
+      const r = await call("data", "/data/verify-number", {
+        method: "POST",
+        body: JSON.stringify({ network: "MTN", recipient: order.phone }),
+        signal: AbortSignal.timeout(6_000),
+      });
+      if (r.ok && r.body?.data?.allowed === false) {
+        return { ok: false, message: "This number can't receive MTN data bundles yet. It's being set up — please try again in a little while, or use another number." };
+      }
+    } catch {
+      // fall through: allow the order
+    }
+    return { ok: true };
   },
 
   productCode(p) {

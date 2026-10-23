@@ -37,6 +37,11 @@ export interface SupplierAdapter {
   checkStatus(supplierRef: string): Promise<{ status: DeliveryStatus; raw: unknown }>;
   /** Optional: the supplier's current cost per product, keyed by our supplier_code. */
   getPrices?(): Promise<Record<string, number>>;
+  /**
+   * Optional: checked before the customer pays. Return ok:false (with a customer-facing message
+   * that never names the supplier) when this order can't be delivered right now.
+   */
+  canDeliver?(order: { type: SupplierOrder["type"]; network: SupplierOrder["network"]; phone: string }): Promise<{ ok: true } | { ok: false; message: string }>;
   /** Optional: the getPrices key for a product that has no supplier_code set. */
   productCode?(p: { type: SupplierOrder["type"]; network: SupplierOrder["network"]; dataGb: number | null }): string | null;
 }
