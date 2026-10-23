@@ -9,6 +9,10 @@ const ADAPTERS: Record<string, SupplierAdapter> = {
 };
 
 // SUPPLIER picks the active adapter (defaults to manual until a real supplier is added).
+// Tolerates stray spaces, quotes and capitals from pasting into the hosting dashboard.
 export function getSupplier(id = process.env.SUPPLIER ?? "manual"): SupplierAdapter {
-  return ADAPTERS[id] ?? manualSupplier;
+  const key = id.trim().replace(/^["']|["']$/g, "").toLowerCase();
+  const adapter = ADAPTERS[key];
+  if (!adapter) console.warn(`Unknown SUPPLIER "${id}"; orders go to manual fulfilment.`);
+  return adapter ?? manualSupplier;
 }
