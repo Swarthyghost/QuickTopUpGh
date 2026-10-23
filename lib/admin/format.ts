@@ -11,8 +11,6 @@ const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "shor
 export const when = (iso: string | Date) => dateTime.format(new Date(iso));
 export const shortDay = (iso: string | Date) => dayMonth.format(new Date(iso));
 
-// 0241234567 -> 024****567
-export const maskPhone = (p: string) => (p.length >= 7 ? `${p.slice(0, 3)}****${p.slice(-3)}` : p);
 
 export const NETWORK_LABEL: Record<string, string> = { mtn: "MTN", at: "AirtelTigo", telecel: "Telecel", at_bigtime: "AT BigTime" };
 

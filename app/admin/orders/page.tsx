@@ -4,7 +4,7 @@ import { DeliveryPill, EmptyState, PaymentPill } from "@/components/admin/OrderB
 import { Card } from "@/components/admin/ui/card";
 import { cn } from "@/components/admin/ui/cn";
 import { requireStaffPage } from "@/lib/admin/auth";
-import { NETWORK_LABEL, STATUS_LABEL, ghs, maskPhone, profit, when } from "@/lib/admin/format";
+import { NETWORK_LABEL, STATUS_LABEL, ghs, profit, when } from "@/lib/admin/format";
 import { PAGE_SIZE, listOrders, type OrderFilters } from "@/lib/admin/orders";
 
 export const metadata = { title: "Orders — Admin" };
@@ -106,7 +106,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
                     <tr key={o.id} className="border-b border-border last:border-0 hover:bg-muted/50">
                       <td className="whitespace-nowrap px-2.5 py-3"><Link href={`/admin/orders/${o.id}`} className="font-medium hover:underline">{when(o.created_at)}</Link></td>
                       <td className="px-2.5 py-3">{o.username ?? <span className="text-muted-foreground">Guest</span>}</td>
-                      <td className="whitespace-nowrap px-2.5 py-3 font-mono text-xs">{maskPhone(o.phone)}</td>
+                      <td className="whitespace-nowrap px-2.5 py-3 font-mono text-xs">{o.phone}</td>
                       <td className="px-2.5 py-3">{NETWORK_LABEL[o.network]}</td>
                       <td className="whitespace-nowrap px-2.5 py-3">{product(o)}</td>
                       <td className="whitespace-nowrap px-2.5 py-3 font-semibold">{ghs(o.amount)}</td>
@@ -139,7 +139,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <PaymentPill order={o} />
                   <DeliveryPill order={o} />
-                  <span className="ml-auto font-mono text-xs text-muted-foreground">{maskPhone(o.phone)}</span>
+                  <span className="ml-auto font-mono text-xs text-muted-foreground">{o.phone}</span>
                 </div>
                 <p className="mt-2 truncate font-mono text-[11px] text-muted-foreground">{o.reference}</p>
               </Link>
