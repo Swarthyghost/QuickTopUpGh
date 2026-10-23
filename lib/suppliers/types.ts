@@ -5,7 +5,7 @@ export type SupplierOrder = {
   id: string;
   reference: string;
   type: "airtime" | "data";
-  network: "mtn" | "at" | "telecel";
+  network: "mtn" | "at" | "telecel" | "at_bigtime";
   bundle: string | null;
   dataGb: number | null;
   amount: number;

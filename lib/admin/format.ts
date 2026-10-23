@@ -14,7 +14,7 @@ export const shortDay = (iso: string | Date) => dayMonth.format(new Date(iso));
 // 0241234567 -> 024****567
 export const maskPhone = (p: string) => (p.length >= 7 ? `${p.slice(0, 3)}****${p.slice(-3)}` : p);
 
-export const NETWORK_LABEL: Record<string, string> = { mtn: "MTN", at: "AirtelTigo", telecel: "Telecel" };
+export const NETWORK_LABEL: Record<string, string> = { mtn: "MTN", at: "AirtelTigo", telecel: "Telecel", at_bigtime: "AT BigTime" };
 
 export type OrderStatus = "pending" | "queued" | "processing" | "completed" | "failed" | "refunded" | "blacklisted";
 

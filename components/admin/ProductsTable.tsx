@@ -1,10 +1,10 @@
 "use client";
 
-import { Eye, RefreshCw, Save } from "lucide-react";
+import { Eye, Plus, RefreshCw, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { applyMarkup, saveProducts, setProductActive, syncFromSupplier, type MarkupMode } from "@/app/admin/products/actions";
+import { addProduct, applyMarkup, saveProducts, setProductActive, syncFromSupplier, type MarkupMode } from "@/app/admin/products/actions";
 import { ghs, marginOf } from "@/lib/admin/format";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -31,12 +31,14 @@ const toDraft = (p: ProductRow): Draft => ({
 const cell = "h-8 w-full rounded-md border border-border bg-card px-2 text-[13px] outline-none focus:border-primary disabled:border-transparent disabled:bg-transparent disabled:px-0";
 
 // One network's bundles: editable for the owner, read-only for support.
-export function ProductsTable({ title, rows, canEdit, minMargin }: { title: string; rows: ProductRow[]; canEdit: boolean; minMargin: number }) {
+export function ProductsTable({ title, network, kind, rows, canEdit, minMargin }: {
+  title: string; network: string; kind: "data" | "airtime"; rows: ProductRow[]; canEdit: boolean; minMargin: number;
+}) {
   const router = useRouter();
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() => Object.fromEntries(rows.map((r) => [r.id, toDraft(r)])));
   const [pending, start] = useTransition();
   const dirty = rows.filter((r) => JSON.stringify(toDraft(r)) !== JSON.stringify(drafts[r.id]));
-  const isAirtime = rows[0]?.type === "airtime";
+  const isAirtime = kind === "airtime";
 
   const set = (id: string, patch: Partial<Draft>) => setDrafts((d) => ({ ...d, [id]: { ...d[id], ...patch } }));
 
@@ -65,10 +67,16 @@ export function ProductsTable({ title, rows, canEdit, minMargin }: { title: stri
               <Button variant="primary" size="sm" onClick={save} disabled={pending}><Save />Save {dirty.length} {dirty.length === 1 ? "change" : "changes"}</Button>
             </>
           )}
-          {canEdit && !isAirtime && <MarkupTool network={rows[0]?.network} rows={rows} />}
+          {canEdit && !isAirtime && <AddBundle network={network} title={title} />}
+          {canEdit && !isAirtime && rows.length > 0 && <MarkupTool network={network} rows={rows} />}
         </div>
       </CardHeader>
       <CardContent className="overflow-x-auto pt-3">
+        {rows.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            No bundles yet. {canEdit ? "Use “Add bundle” to add sizes and prices." : "The owner hasn't added any."} Customers see this network as “Coming soon”.
+          </p>
+        ) : (
         <table className="w-full min-w-[720px] text-[13px]">
           <thead>
             <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -108,8 +116,58 @@ export function ProductsTable({ title, rows, canEdit, minMargin }: { title: stri
             })}
           </tbody>
         </table>
+        )}
       </CardContent>
     </Card>
+  );
+}
+
+// Owner: add a bundle (size, selling price, optional cost). New bundles start hidden.
+function AddBundle({ network, title }: { network: string; title: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [size, setSize] = useState("");
+  const [selling, setSelling] = useState("");
+  const [cost, setCost] = useState("");
+  const [pending, start] = useTransition();
+
+  function submit() {
+    start(async () => {
+      const res = await addProduct(network, size, selling, cost);
+      if (res.ok) {
+        toast.success(res.message);
+        setSize(""); setSelling(""); setCost("");
+        router.refresh();
+      } else toast.error(res.message);
+    });
+  }
+
+  return (
+    <>
+      <Button size="sm" onClick={() => setOpen(true)}><Plus />Add bundle</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent title={`Add bundle · ${title.replace(/ data$/, "")}`} description="New bundles start hidden. Switch them on in the table when you're ready to sell them.">
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <Label htmlFor="nb-size">Size (GB)</Label>
+              <Input id="nb-size" inputMode="decimal" placeholder="15" value={size} onChange={(e) => setSize(e.target.value)} autoFocus />
+            </div>
+            <div>
+              <Label htmlFor="nb-sell">Selling (GH₵)</Label>
+              <Input id="nb-sell" type="number" min="0" step="0.01" placeholder="0.00" value={selling} onChange={(e) => setSelling(e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="nb-cost">Cost (optional)</Label>
+              <Input id="nb-cost" type="number" min="0" step="0.01" placeholder="—" value={cost} onChange={(e) => setCost(e.target.value)} />
+            </div>
+          </div>
+          <div className="mt-4 flex justify-end gap-2">
+            <DialogClose asChild><Button variant="ghost">Done</Button></DialogClose>
+            <Button variant="primary" onClick={submit} disabled={pending || !size.trim() || !(Number(selling) > 0)}>{pending ? "Adding…" : "Add bundle"}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

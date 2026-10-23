@@ -30,7 +30,7 @@ export async function getOverviewStats() {
 
   const days: DayStat[] = Array.from({ length: 7 }, (_, i) => ({ day: dayKey(Date.parse(since) + i * DAY), revenue: 0, profit: 0, orders: 0 }));
   const byDay = new Map(days.map((d) => [d.day, d]));
-  const networks: Record<string, number> = { mtn: 0, at: 0, telecel: 0 };
+  const networks: Record<string, number> = { mtn: 0, at: 0, telecel: 0, at_bigtime: 0 };
   let missingCostToday = 0;
   const today = dayKey(Date.now());
 

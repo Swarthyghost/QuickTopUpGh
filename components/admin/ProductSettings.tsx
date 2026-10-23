@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Input, Label } from "./ui/field";
 import { Switch } from "./ui/switch";
 
-const NETS = [["mtn", "MTN"], ["at", "AirtelTigo"], ["telecel", "Telecel"]] as const;
+const NETS = [["mtn", "MTN"], ["at", "AirtelTigo"], ["telecel", "Telecel"], ["at_bigtime", "AT BigTime"]] as const;
 const CATS = [["utilities", "Utilities"], ["results", "Result Checkers"], ["gift_cards", "Gift Cards"]] as const;
 
 export function ProductSettings({ settings, isOwner }: { settings: AdminSettings; isOwner: boolean }) {

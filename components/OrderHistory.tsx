@@ -59,7 +59,7 @@ function rangeBounds(range: Range, from: string, to: string): [string | null, st
 const when = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Accra" }).format(new Date(iso));
 
-const DATA_LABEL: Record<NetworkKey, string> = { mtn: "MTN", at: "AT iShare", telecel: "Telecel" };
+const DATA_LABEL: Record<NetworkKey, string> = { mtn: "MTN", at: "AT iShare", telecel: "Telecel", at_bigtime: "AT BigTime" };
 
 const orderTitle = (o: Order) =>
   o.type === "data" ? `${DATA_LABEL[o.network]} ${o.bundle} Data` : `${NETWORKS[o.network].name} Airtime`;

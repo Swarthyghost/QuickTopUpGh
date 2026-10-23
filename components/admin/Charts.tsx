@@ -53,8 +53,8 @@ export function RevenueChart({ days }: { days: DayStat[] }) {
   );
 }
 
-const NET_COLOR: Record<string, string> = { mtn: "#ffcc00", at: "#e4002b", telecel: "#2563eb" };
-const NET_LABEL: Record<string, string> = { mtn: "MTN", at: "AirtelTigo", telecel: "Telecel" };
+const NET_COLOR: Record<string, string> = { mtn: "#ffcc00", at: "#e4002b", telecel: "#2563eb", at_bigtime: "#0033a0" };
+const NET_LABEL: Record<string, string> = { mtn: "MTN", at: "AirtelTigo", telecel: "Telecel", at_bigtime: "AT BigTime" };
 
 export function NetworkDonut({ networks }: { networks: { network: string; revenue: number }[] }) {
   const total = networks.reduce((n, x) => n + x.revenue, 0);

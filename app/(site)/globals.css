@@ -342,12 +342,12 @@ p { margin: 0; }
 }
 .buy-form--picker { width: min(640px, 100%); margin-inline: auto; }
 .buy-form .btn--primary { transition: background .25s ease, color .25s ease, transform .15s ease; }
-.buy-form[data-net="at"] .btn--primary { background: linear-gradient(120deg, var(--at), #0033a0); color: #fff; }
-.buy-form[data-net="at"] .btn--primary:hover:not(:disabled) { filter: brightness(1.1); }
+.buy-form[data-net="at"] .btn--primary, .buy-form[data-net="at_bigtime"] .btn--primary { background: linear-gradient(120deg, var(--at), #0033a0); color: #fff; }
+.buy-form[data-net="at"] .btn--primary:hover:not(:disabled), .buy-form[data-net="at_bigtime"] .btn--primary:hover:not(:disabled) { filter: brightness(1.1); }
 .buy-form[data-net="telecel"] .btn--primary { background: var(--telecel); color: #fff; }
 .buy-form[data-net="telecel"] .btn--primary:hover:not(:disabled) { background: #c0050f; }
 .buy-form[data-net="mtn"] { --net: var(--yellow-dark); }
-.buy-form[data-net="at"] { --net: var(--at-blue); }
+.buy-form[data-net="at"], .buy-form[data-net="at_bigtime"] { --net: var(--at-blue); }
 .buy-form[data-net="telecel"] { --net: var(--telecel); }
 .buy-form .field input:focus {
   border-color: var(--net, var(--text));
@@ -369,9 +369,26 @@ p { margin: 0; }
 .logo-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: var(--shadow); }
 .logo-btn:disabled { cursor: not-allowed; opacity: .55; filter: grayscale(1); }
 .logo-btn__off { font-size: .7rem; font-weight: 700; color: var(--bad); line-height: 1.2; }
+.logo-picker--more { grid-template-columns: repeat(4, 1fr); }
+.logo-btn--soon { position: relative; }
+.logo-btn--soon:disabled { filter: none; opacity: .8; }
+.logo-btn--soon img { filter: saturate(.85); }
+/* "Coming soon" sits on the image so the tile stays the same height as the others. */
+.logo-btn__soon {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 2px 10px; border-radius: 999px; font-size: .7rem; font-weight: 800; line-height: 1.5;
+  background: var(--ink); color: var(--yellow); box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+.logo-picker--more .logo-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) {
+  .logo-picker--more { gap: 6px; }
+  .logo-picker--more .logo-btn { padding: 5px 5px 8px; font-size: .72rem; gap: 6px; }
+  .logo-picker--more .logo-btn__soon { top: 8px; font-size: .55rem; padding: 1px 6px; }
+  .logo-picker--more .logo-btn span { font-size: .68rem; }
+}
 .logo-btn[aria-checked="true"] { box-shadow: var(--shadow-hover); }
 .logo-btn[data-net="mtn"][aria-checked="true"] { border-color: var(--mtn); background: var(--mtn); color: var(--on-yellow); }
-.logo-btn[data-net="at"][aria-checked="true"] { border-color: transparent; background: linear-gradient(120deg, var(--at), #0033a0); color: #fff; }
+.logo-btn[data-net="at"][aria-checked="true"], .logo-btn[data-net="at_bigtime"][aria-checked="true"] { border-color: transparent; background: linear-gradient(120deg, var(--at), #0033a0); color: #fff; }
 .logo-btn[data-net="telecel"][aria-checked="true"] { border-color: var(--telecel); background: var(--telecel); color: #fff; }
 
 .form-steps { padding-top: 18px; animation: pop .25s ease; }
@@ -388,7 +405,7 @@ p { margin: 0; }
 .size-btn:hover { border-color: var(--text); }
 .size-btn.is-picked { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); }
 .buy-form[data-net="mtn"] .size-btn[aria-checked="true"] { background: var(--mtn); border-color: var(--mtn); color: var(--on-yellow); }
-.buy-form[data-net="at"] .size-btn[aria-checked="true"] { background: linear-gradient(120deg, var(--at), #0033a0); border-color: transparent; color: #fff; }
+.buy-form[data-net="at"] .size-btn[aria-checked="true"], .buy-form[data-net="at_bigtime"] .size-btn[aria-checked="true"] { background: linear-gradient(120deg, var(--at), #0033a0); border-color: transparent; color: #fff; }
 .buy-form[data-net="telecel"] .size-btn[aria-checked="true"] { background: var(--telecel); border-color: var(--telecel); color: #fff; }
 .size-picker + .field__hint { margin: 6px 0 10px; }
 
@@ -534,7 +551,7 @@ svg.is-down { transform: rotate(45deg); }
 .order-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .order-row { display: flex; align-items: center; gap: 14px; padding: 16px; }
 .order-row__dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--mtn); }
-.order-row[data-net="at"] .order-row__dot { background: linear-gradient(120deg, var(--at), #0033a0); }
+.order-row[data-net="at"] .order-row__dot, .order-row[data-net="at_bigtime"] .order-row__dot { background: linear-gradient(120deg, var(--at), #0033a0); }
 .order-row[data-net="telecel"] .order-row__dot { background: var(--telecel); }
 .order-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .order-row__main .muted { font-size: .84rem; }

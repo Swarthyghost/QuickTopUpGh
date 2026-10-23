@@ -2,14 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { cedi, checkPhone, type Bundle, type NetworkKey, type NetworkSwitches } from "@/lib/catalog";
+import { DATA_NETWORK_KEYS, cedi, checkPhone, type Bundle, type NetworkKey, type NetworkSwitches } from "@/lib/catalog";
 import { placeOrder } from "@/lib/checkout";
 import { NetworkPicker } from "./NetworkPicker";
 import { PayButtons, submittedMethod } from "./PayButtons";
 import { PhoneField } from "./PhoneField";
 import { useToast } from "./Toast";
 
-const LABELS: Record<NetworkKey, string> = { mtn: "MTN", at: "AT iShare", telecel: "Telecel" };
+const LABELS: Record<NetworkKey, string> = { mtn: "MTN", at: "AT iShare", telecel: "Telecel", at_bigtime: "AT BigTime" };
 
 export function DataForm({ bundlesByNetwork, networksOn }: { bundlesByNetwork: Record<NetworkKey, Bundle[]>; networksOn: NetworkSwitches }) {
   const toast = useToast();
@@ -23,6 +23,8 @@ export function DataForm({ bundlesByNetwork, networksOn }: { bundlesByNetwork: R
   const phoneRef = useRef<HTMLInputElement>(null);
 
   const bundles = network ? bundlesByNetwork[network] : [];
+  // A network with no active bundles yet (e.g. AT BigTime before pricing) shows as "Coming soon".
+  const comingSoon = DATA_NETWORK_KEYS.filter((k) => !bundlesByNetwork[k]?.length);
   const prices = bundles.map((b) => b.price);
 
   function selectNetwork(key: NetworkKey) {
@@ -67,7 +69,7 @@ export function DataForm({ bundlesByNetwork, networksOn }: { bundlesByNetwork: R
 
   return (
     <form className="buy-form buy-form--picker" data-net={network ?? undefined} onSubmit={onSubmit} noValidate>
-      <NetworkPicker value={network} onChange={selectNetwork} labels={LABELS} networksOn={networksOn} />
+      <NetworkPicker value={network} onChange={selectNetwork} labels={LABELS} networksOn={networksOn} keys={DATA_NETWORK_KEYS} comingSoon={comingSoon} />
 
       {network && (
         <div className="form-steps" key={network}>

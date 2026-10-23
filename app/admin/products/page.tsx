@@ -9,7 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata = { title: "Products — Admin" };
 
-const NETWORKS = [["mtn", "MTN data"], ["at", "AT iShare data"], ["telecel", "Telecel data"]] as const;
+const NETWORKS = [["mtn", "MTN data"], ["at", "AT iShare data"], ["telecel", "Telecel data"], ["at_bigtime", "AT BigTime data"]] as const;
 
 // Remount a table when its saved data changes, so its edit drafts start fresh.
 const version = (rows: ProductRow[]) =>
@@ -50,11 +50,11 @@ export default async function ProductsPage() {
 
       {NETWORKS.map(([key, title]) => {
         const rows = products.filter((p) => p.network === key && p.type === "data");
-        return <ProductsTable key={version(rows)} title={title} rows={rows} canEdit={isOwner} minMargin={settings.min_margin_pct} />;
+        return <ProductsTable key={version(rows)} title={title} network={key} kind="data" rows={rows} canEdit={isOwner} minMargin={settings.min_margin_pct} />;
       })}
       {(() => {
         const rows = products.filter((p) => p.type === "airtime");
-        return <ProductsTable key={version(rows)} title="Airtime" rows={rows} canEdit={isOwner} minMargin={settings.min_margin_pct} />;
+        return <ProductsTable key={version(rows)} title="Airtime" network="airtime" kind="airtime" rows={rows} canEdit={isOwner} minMargin={settings.min_margin_pct} />;
       })()}
     </div>
   );

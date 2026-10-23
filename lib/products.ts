@@ -11,7 +11,7 @@ export type Storefront = {
   categories: Record<CategoryKey, CategoryState>;
 };
 
-const ALL_ON: NetworkSwitches = { mtn: true, at: true, telecel: true };
+const ALL_ON: NetworkSwitches = { mtn: true, at: true, telecel: true, at_bigtime: true };
 
 // Active data bundles plus the network and category switches, for the customer site.
 export async function getStorefront(): Promise<Storefront> {

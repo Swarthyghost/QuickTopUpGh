@@ -74,7 +74,7 @@ const applyRule = (cost: number, mode: MarkupMode, value: number) =>
 export async function applyMarkup(network: string, mode: MarkupMode, valueInput: number) {
   return guard("owner", async (staff) => {
     const value = Number(valueInput);
-    if (!["mtn", "at", "telecel"].includes(network)) return { ok: false, message: "Unknown network." };
+    if (!["mtn", "at", "telecel", "at_bigtime"].includes(network)) return { ok: false, message: "Unknown network." };
     if (!(mode === "percent" || mode === "fixed") || !Number.isFinite(value) || value < 0 || value > 1000) {
       return { ok: false, message: "Enter a markup between 0 and 1000." };
     }
@@ -107,7 +107,7 @@ async function updateSetting(staff: Staff, key: string, value: unknown, action: 
 }
 
 // Support or owner: switch a whole network off during an outage.
-export async function setNetworkEnabled(network: "mtn" | "at" | "telecel", enabled: boolean) {
+export async function setNetworkEnabled(network: "mtn" | "at" | "telecel" | "at_bigtime", enabled: boolean) {
   return guard("support", async (staff) => {
     const { networks } = await getSettings();
     await updateSetting(staff, "networks", { ...networks, [network]: enabled }, "setting.network");
@@ -150,5 +150,34 @@ export async function syncFromSupplier() {
     }
     await audit({ admin: staff, action: "product.sync", entity: "supplier", entityId: supplier.id, after: { updated } });
     return { ok: true, message: `Synced ${updated} cost prices from ${supplier.name}.` };
+  });
+}
+
+const DATA_NETWORK_LABEL: Record<string, string> = { mtn: "MTN", at: "AT iShare", telecel: "Telecel", at_bigtime: "AT BigTime" };
+
+// Owner: add a new data bundle. It starts hidden so a full price list can be entered before going live.
+export async function addProduct(network: string, sizeInput: string, sellingInput: string, costInput: string) {
+  return guard("owner", async (staff) => {
+    if (!(network in DATA_NETWORK_LABEL)) return { ok: false, message: "Unknown network." };
+    const gb = Number(String(sizeInput).trim().replace(/\s*gb$/i, ""));
+    if (!(gb > 0 && gb <= 10_000)) return { ok: false, message: "Enter a size in GB, e.g. 15 or 15GB." };
+    const size = `${Number.isInteger(gb) ? gb : gb.toFixed(2).replace(/0+$/, "")}GB`;
+    const selling = money(sellingInput);
+    const cost = costInput.trim() === "" ? null : money(costInput);
+    if (!(selling && selling > 0)) return { ok: false, message: "Enter a selling price above GH₵ 0." };
+    if (cost !== null && !(cost >= 0)) return { ok: false, message: "Cost must be 0 or more (or leave it blank)." };
+
+    const admin = createAdminClient();
+    const { data: last } = await admin.from("products").select("sort").eq("type", "data").eq("network", network)
+      .order("sort", { ascending: false }).limit(1).maybeSingle();
+    const row = {
+      type: "data", network, size, data_gb: gb, name: `${DATA_NETWORK_LABEL[network]} ${size}`,
+      selling_price: Math.round(selling * 100) / 100, cost_price: cost, active: false, sort: (last?.sort ?? 0) + 1,
+    };
+    const { data: created, error } = await admin.from("products").insert(row).select("id").single();
+    if (error?.code === "23505") return { ok: false, message: `${size} already exists for ${DATA_NETWORK_LABEL[network]}.` };
+    if (error) throw error;
+    await audit({ admin: staff, action: "product.create", entity: "product", entityId: created.id, after: row });
+    return { ok: true, message: `Added ${row.name} (hidden). Switch it on when you're ready to sell it.` };
   });
 }
