@@ -11,6 +11,8 @@ export type SupplierOrder = {
   amount: number;
   phone: string;
   supplierCode: string | null;
+  /** supplier_ref from an earlier attempt, so a retry can check it before sending again. */
+  previousRef: string | null;
 };
 
 export type DeliveryStatus = "delivered" | "processing" | "queued" | "failed";
@@ -35,4 +37,6 @@ export interface SupplierAdapter {
   checkStatus(supplierRef: string): Promise<{ status: DeliveryStatus; raw: unknown }>;
   /** Optional: the supplier's current cost per product, keyed by our supplier_code. */
   getPrices?(): Promise<Record<string, number>>;
+  /** Optional: the getPrices key for a product that has no supplier_code set. */
+  productCode?(p: { type: SupplierOrder["type"]; network: SupplierOrder["network"]; dataGb: number | null }): string | null;
 }

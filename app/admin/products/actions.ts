@@ -140,10 +140,11 @@ export async function syncFromSupplier() {
     if (!supplier.getPrices) return { ok: false, message: `${supplier.name} doesn't provide prices. Connect a supplier to use sync.` };
     const prices = await supplier.getPrices();
     const admin = createAdminClient();
-    const { data: rows } = await admin.from("products").select("id, supplier_code, cost_price").not("supplier_code", "is", null);
+    const { data: rows } = await admin.from("products").select("id, type, network, data_gb, supplier_code, cost_price");
     let updated = 0;
     for (const r of rows ?? []) {
-      const cost = prices[r.supplier_code!];
+      const code = r.supplier_code ?? supplier.productCode?.({ type: r.type, network: r.network, dataGb: r.data_gb == null ? null : Number(r.data_gb) });
+      const cost = code ? prices[code] : undefined;
       if (cost === undefined || Number(r.cost_price) === cost) continue;
       await admin.from("products").update({ cost_price: cost, updated_at: new Date().toISOString() }).eq("id", r.id);
       updated++;

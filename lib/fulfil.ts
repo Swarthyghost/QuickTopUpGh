@@ -16,17 +16,18 @@ export async function dispatchOrder(orderId: string, actorId: string | null = nu
   const admin = createAdminClient();
   const { data: o } = await admin
     .from("orders")
-    .select("id, reference, type, network, bundle, data_gb, amount, phone, paid, status, products(supplier_code)")
+    .select("id, reference, type, network, bundle, data_gb, amount, phone, paid, status, supplier, supplier_ref, products(supplier_code)")
     .eq("id", orderId)
     .single();
   if (!o || !o.paid || o.status === "completed") return null;
 
   const supplier = getSupplier();
   const product = o.products as unknown as { supplier_code: string | null } | null;
+  const previousRef = o.supplier === supplier.id ? o.supplier_ref : null;
   const order = {
     id: o.id, reference: o.reference, type: o.type, network: o.network, bundle: o.bundle,
     dataGb: o.data_gb == null ? null : Number(o.data_gb), amount: Number(o.amount), phone: o.phone,
-    supplierCode: product?.supplier_code ?? null,
+    supplierCode: product?.supplier_code ?? null, previousRef,
   };
 
   await admin.from("order_events").insert({
@@ -51,11 +52,34 @@ export async function dispatchOrder(orderId: string, actorId: string | null = nu
   await admin.from("orders").update({
     status: STATUS_FOR[result.status],
     supplier: supplier.id,
-    supplier_ref: result.supplierRef,
+    supplier_ref: result.supplierRef ?? previousRef,
     delivered_at: result.status === "delivered" ? new Date().toISOString() : null,
     locked_until: null,
     updated_at: new Date().toISOString(),
   }).eq("id", o.id).neq("status", "completed");
 
   return result;
+}
+
+// Applies a final (or updated) delivery status reported later by the supplier — webhook or a
+// status check. Never touches delivered or refunded orders. Returns false when nothing changed.
+export async function applySupplierStatus(
+  orderId: string, status: DeliveryStatus, message: string, raw: unknown, actorId: string | null = null,
+) {
+  const admin = createAdminClient();
+  const { data: updated } = await admin.from("orders").update({
+    status: STATUS_FOR[status],
+    delivered_at: status === "delivered" ? new Date().toISOString() : null,
+    locked_until: null,
+    updated_at: new Date().toISOString(),
+  })
+    .eq("id", orderId).eq("paid", true).neq("status", "completed").neq("status", STATUS_FOR[status]).is("refund_status", null)
+    .select("id");
+  if (!updated?.length) return false;
+
+  await admin.from("order_events").insert({ order_id: orderId, type: "supplier_response", message, data: { response: raw }, created_by: actorId });
+  if (status === "delivered" || status === "failed") {
+    await admin.from("order_events").insert({ order_id: orderId, type: status, message, created_by: actorId });
+  }
+  return true;
 }

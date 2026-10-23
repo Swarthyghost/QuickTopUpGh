@@ -1,21 +1,26 @@
 "use client";
 
-import { BadgeCheck, Landmark, RotateCcw, Undo2 } from "lucide-react";
+import { BadgeCheck, Landmark, RefreshCw, RotateCcw, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/app/admin/orders/actions";
-import { markDelivered, refundToPaystack, refundToWallet, retryDelivery } from "@/app/admin/orders/actions";
+import { checkSupplierStatus, markDelivered, refundToPaystack, refundToWallet, retryDelivery } from "@/app/admin/orders/actions";
 import { Button } from "./ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "./ui/dialog";
 import { Label, Textarea } from "./ui/field";
 
-type Kind = "retry" | "wallet" | "paystack" | "delivered";
+type Kind = "check" | "retry" | "wallet" | "paystack" | "delivered";
 
 const ACTIONS: Record<Kind, {
   label: string; icon: ReactNode; title: string; body: string; confirm: string; danger?: boolean;
   run: (id: string, reason: string) => Promise<ActionResult>;
 }> = {
+  check: {
+    label: "Check status", icon: <RefreshCw />, title: "Check status with the supplier?",
+    body: "Asks the supplier where this order is and updates it. Nothing is sent or charged.",
+    confirm: "Check status", run: checkSupplierStatus,
+  },
   retry: {
     label: "Retry delivery", icon: <RotateCcw />, title: "Retry delivery?",
     body: "Sends this order to the supplier again. Already-delivered orders are never re-sent.",

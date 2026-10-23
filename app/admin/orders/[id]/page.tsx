@@ -75,6 +75,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           <div className="mt-2 flex flex-wrap gap-2"><PaymentPill order={order} /><DeliveryPill order={order} /></div>
         </div>
         <div className="flex flex-wrap gap-2">
+          {canRetry && order.supplier_ref && <OrderAction kind="check" orderId={order.id} />}
           {canRetry && <OrderAction kind="retry" orderId={order.id} />}
           {canRefund && order.user_id && status !== "completed" && <OrderAction kind="wallet" orderId={order.id} />}
           {isOwner && canRefund && order.payment_method === "paystack" && <OrderAction kind="paystack" orderId={order.id} />}

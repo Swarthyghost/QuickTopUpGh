@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { Forbidden, audit, requireStaff, type StaffRole } from "@/lib/admin/auth";
-import { dispatchOrder } from "@/lib/fulfil";
+import { applySupplierStatus, dispatchOrder } from "@/lib/fulfil";
+import { getSupplier } from "@/lib/suppliers";
 import { paystackEnabled, refundPayment } from "@/lib/paystack";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -126,5 +127,20 @@ export async function markDelivered(orderId: string, reason: string) {
     await admin.from("order_events").insert({ order_id: orderId, type: "delivered", message: `Marked delivered manually: ${why}`, created_by: staff.id });
     await audit({ admin: staff, action: "order.mark_delivered", entity: "order", entityId: orderId, reason: why, before, after: await snapshot(orderId) });
     return { ok: true, message: "Marked as delivered." };
+  });
+}
+
+// Ask the supplier where an order is (fallback when a webhook was missed).
+export async function checkSupplierStatus(orderId: string, reason: string) {
+  return run("support", orderId, reason, async (staff, why) => {
+    const before = await snapshot(orderId);
+    if (!before?.supplier_ref) return { ok: false, message: "This order hasn't been sent to a supplier yet." };
+    const supplier = getSupplier(before.supplier);
+    if (!supplier.connected) return { ok: false, message: `${supplier.name} can't report order status.` };
+
+    const { status, raw } = await supplier.checkStatus(before.supplier_ref);
+    const changed = await applySupplierStatus(orderId, status, `Status check: ${status} at ${supplier.name}`, raw, staff.id);
+    if (changed) await audit({ admin: staff, action: "order.check_status", entity: "order", entityId: orderId, reason: why, before, after: await snapshot(orderId) });
+    return { ok: true, message: changed ? `Updated: ${status} at ${supplier.name}.` : `No change: ${status} at ${supplier.name}.` };
   });
 }

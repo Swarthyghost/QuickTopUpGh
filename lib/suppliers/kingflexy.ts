@@ -1,0 +1,143 @@
+import "server-only";
+import type { DeliveryStatus, PurchaseResult, SupplierAdapter, SupplierOrder } from "./types";
+
+// KiNG FLEXY GH (https://kingflexygh.com/dashboard/api). Two keys, two products:
+//   KINGFLEXY_API_KEY         standard key (kf_live_…)     → data bundles, wallet balance, packages
+//   KINGFLEXY_COMMISSION_KEY  commission key (kf_cs_live_…) → airtime
+// Both spend from the same KingFlexy wallet. Our supplier_ref is "<product>:<reference we sent>".
+
+const BASE = "https://api.kingflexygh.com/api/v2";
+const TIMEOUT_MS = 20_000;
+
+const DATA_NETWORK: Record<SupplierOrder["network"], string> = {
+  mtn: "MTN", telecel: "Telecel", at: "AT-iShare", at_bigtime: "AT-BigTime",
+};
+const AIRTIME_NETWORK: Partial<Record<SupplierOrder["network"], string>> = { mtn: "MTN", telecel: "Telecel", at: "AT" };
+
+// pending | queued | blacklisted → processing → completed | failed | refunded
+const STATUS: Record<string, DeliveryStatus> = {
+  completed: "delivered",
+  failed: "failed",
+  refunded: "failed",
+  processing: "processing",
+  pending: "processing",
+  queued: "queued",
+  blacklisted: "queued",
+};
+
+type Product = "data" | "airtime";
+const keyFor = (product: Product) =>
+  product === "data" ? process.env.KINGFLEXY_API_KEY : process.env.KINGFLEXY_COMMISSION_KEY;
+
+type Reply = { ok: boolean; httpStatus: number; body: { success?: boolean; data?: Record<string, unknown>; message?: string; error?: string } | null };
+
+async function call(product: Product, path: string, init?: RequestInit): Promise<Reply> {
+  const key = keyFor(product);
+  if (!key) throw new Error(`KingFlexy ${product === "data" ? "standard" : "commission"} API key isn't set.`);
+  const res = await fetch(`${BASE}${path}`, {
+    ...init,
+    headers: { Authorization: key, "Content-Type": "application/json", ...init?.headers },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    cache: "no-store",
+  });
+  const body = await res.json().catch(() => null);
+  return { ok: res.ok && body?.success !== false, httpStatus: res.status, body };
+}
+
+const errorText = (r: Reply) =>
+  r.body?.message ?? r.body?.error ?? `KingFlexy returned HTTP ${r.httpStatus}`;
+
+const parseRef = (supplierRef: string): [Product, string] => {
+  const [product, ...rest] = supplierRef.split(":");
+  return product === "airtime" ? ["airtime", rest.join(":")] : ["data", product === "data" ? rest.join(":") : supplierRef];
+};
+
+async function lookup(supplierRef: string): Promise<{ status: DeliveryStatus | null; raw: unknown }> {
+  const [product, reference] = parseRef(supplierRef);
+  const path = product === "data" ? `/orders/${encodeURIComponent(reference)}` : `/airtime/orders/${encodeURIComponent(reference)}`;
+  const r = await call(product, path);
+  if (r.httpStatus === 404) return { status: null, raw: r.body };
+  if (!r.ok) throw new Error(errorText(r));
+  return { status: STATUS[String(r.body?.data?.status)] ?? "processing", raw: r.body };
+}
+
+export const kingflexySupplier: SupplierAdapter = {
+  id: "kingflexy",
+  name: "KingFlexy",
+  connected: !!(process.env.KINGFLEXY_API_KEY || process.env.KINGFLEXY_COMMISSION_KEY),
+
+  async getBalance() {
+    try {
+      const r = await call("data", "/wallet/balance");
+      if (!r.ok) return { ok: false, error: errorText(r) };
+      return { ok: true, balance: Number(r.body?.data?.balance ?? 0) };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : "Balance check failed" };
+    }
+  },
+
+  async purchase(order): Promise<PurchaseResult> {
+    const product: Product = order.type;
+    if (!keyFor(product)) {
+      return { status: "failed", supplierRef: null, message: `KingFlexy ${product === "data" ? "standard" : "commission"} API key isn't set.`, request: null, response: null };
+    }
+
+    // A retry must not double-deliver: if the last attempt is still alive (or went through), report that.
+    let reference = order.reference;
+    if (order.previousRef) {
+      const prev = await lookup(order.previousRef).catch(() => null);
+      if (!prev) {
+        return { status: "failed", supplierRef: order.previousRef, message: "Couldn't check the previous attempt with KingFlexy. Try again shortly.", request: null, response: null };
+      }
+      if (prev.status && prev.status !== "failed") {
+        return { status: prev.status, supplierRef: order.previousRef, message: `Previous attempt is ${prev.status}; not sent again.`, request: null, response: prev.raw };
+      }
+      // KingFlexy treats reference as an idempotency key, so a failed attempt needs a fresh one.
+      if (prev.status === "failed") reference = `${order.reference}-R${Date.now().toString(36).toUpperCase()}`;
+    }
+
+    let path: string;
+    let request: Record<string, unknown>;
+    if (product === "data") {
+      if (!order.dataGb) return { status: "failed", supplierRef: null, message: "Order has no bundle size.", request: null, response: null };
+      path = "/data/purchase";
+      request = { network: DATA_NETWORK[order.network], volume_gb: order.dataGb, recipient: order.phone, reference };
+    } else {
+      const network = AIRTIME_NETWORK[order.network];
+      if (!network) return { status: "failed", supplierRef: null, message: "KingFlexy doesn't sell airtime for this network.", request: null, response: null };
+      path = "/airtime/purchase";
+      request = { network, beneficiary_phone: order.phone, amount: order.amount, reference };
+    }
+
+    const supplierRef = `${product}:${reference}`;
+    try {
+      const r = await call(product, path, { method: "POST", body: JSON.stringify(request) });
+      if (!r.ok) {
+        return { status: "failed", supplierRef, message: `KingFlexy rejected the order: ${errorText(r)}`, request, response: r.body };
+      }
+      const status = STATUS[String(r.body?.data?.status)] ?? "processing";
+      return { status, supplierRef, message: `KingFlexy accepted the order (${r.body?.data?.status ?? "pending"})`, request, response: r.body };
+    } catch (e) {
+      // No reply (e.g. a timeout) is ambiguous: KingFlexy may have taken the order. Keep it in
+      // processing; the webhook or "Check status" settles it, and a retry checks it first.
+      const why = e instanceof Error ? e.message : "request failed";
+      return { status: "processing", supplierRef, message: `No reply from KingFlexy (${why}). Check status before retrying.`, request, response: null };
+    }
+  },
+
+  async checkStatus(supplierRef) {
+    const { status, raw } = await lookup(supplierRef);
+    return { status: status ?? "failed", raw };
+  },
+
+  productCode(p) {
+    return p.type === "data" && p.dataGb ? `${DATA_NETWORK[p.network]}:${p.dataGb}` : null;
+  },
+
+  async getPrices() {
+    const r = await call("data", "/packages");
+    if (!r.ok) throw new Error(errorText(r));
+    const packages = (r.body?.data?.packages ?? []) as { network: string; volume_gb: number; price: number }[];
+    return Object.fromEntries(packages.map((p) => [`${p.network}:${Number(p.volume_gb)}`, Number(p.price)]));
+  },
+};
