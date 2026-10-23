@@ -2,7 +2,7 @@
 
 export type NetworkKey = "mtn" | "at" | "telecel" | "at_bigtime";
 
-export type Bundle = { size: string; price: number };
+export type Bundle = { size: string; price: number; inStock: boolean };
 
 const AT_PREFIXES = ["026", "027", "056", "057"];
 

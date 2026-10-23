@@ -25,7 +25,10 @@ export function DataForm({ bundlesByNetwork, networksOn }: { bundlesByNetwork: R
   const bundles = network ? bundlesByNetwork[network] : [];
   // A network with no active bundles yet (e.g. AT BigTime before pricing) shows as "Coming soon".
   const comingSoon = DATA_NETWORK_KEYS.filter((k) => !bundlesByNetwork[k]?.length);
-  const prices = bundles.map((b) => b.price);
+  // Every bundle switched out of stock: the whole network shows "Out of stock".
+  const outOfStock = DATA_NETWORK_KEYS.filter((k) => bundlesByNetwork[k]?.length && bundlesByNetwork[k].every((b) => !b.inStock));
+  const prices = bundles.filter((b) => b.inStock).map((b) => b.price);
+  const firstInStock = bundles.findIndex((b) => b.inStock);
 
   function selectNetwork(key: NetworkKey) {
     setNetwork(key);
@@ -69,7 +72,7 @@ export function DataForm({ bundlesByNetwork, networksOn }: { bundlesByNetwork: R
 
   return (
     <form className="buy-form buy-form--picker" data-net={network ?? undefined} onSubmit={onSubmit} noValidate>
-      <NetworkPicker value={network} onChange={selectNetwork} labels={LABELS} networksOn={networksOn} keys={DATA_NETWORK_KEYS} comingSoon={comingSoon} />
+      <NetworkPicker value={network} onChange={selectNetwork} labels={LABELS} networksOn={networksOn} keys={DATA_NETWORK_KEYS} comingSoon={comingSoon} outOfStock={outOfStock} />
 
       {network && (
         <div className="form-steps" key={network}>
@@ -86,17 +89,19 @@ export function DataForm({ bundlesByNetwork, networksOn }: { bundlesByNetwork: R
             {bundles.map((b, i) => (
               <button
                 key={b.size}
-                ref={i === 0 ? firstSizeRef : undefined}
+                ref={i === firstInStock ? firstSizeRef : undefined}
                 type="button"
                 className="size-btn"
                 role="radio"
                 aria-checked={bundle?.size === b.size}
+                disabled={!b.inStock}
                 onClick={() => {
                   setBundle(b);
                   setErrors((x) => ({ ...x, bundle: "" }));
                 }}
               >
                 {b.size}
+                {!b.inStock && <small className="size-btn__out">Out of stock</small>}
               </button>
             ))}
           </div>

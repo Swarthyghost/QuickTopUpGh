@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { Forbidden, audit, requireStaff, type Staff, type StaffRole } from "@/lib/admin/auth";
 import { getSettings } from "@/lib/admin/settings";
+import { OTHER_PRODUCTS, stockKey, type CategoryKey } from "@/lib/other-products";
 import { getSupplier } from "@/lib/suppliers";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -64,6 +65,18 @@ export async function setProductActive(id: string, active: boolean) {
   });
 }
 
+// Owner: mark a product in or out of stock. Out of stock stays visible to customers but can't be ordered.
+export async function setProductStock(id: string, inStock: boolean) {
+  return guard("owner", async (staff) => {
+    const admin = createAdminClient();
+    const { data: old } = await admin.from("products").select("name, in_stock").eq("id", id).single();
+    const { error } = await admin.from("products").update({ in_stock: inStock, updated_at: new Date().toISOString() }).eq("id", id);
+    if (error) throw error;
+    await audit({ admin: staff, action: "product.stock", entity: "product", entityId: id, before: old, after: { in_stock: inStock } });
+    return { ok: true, message: `${old?.name} is ${inStock ? "back in stock" : "now out of stock"}.` };
+  });
+}
+
 export type MarkupMode = "percent" | "fixed";
 
 // Selling price from cost under a markup rule, rounded to the pesewa.
@@ -112,6 +125,17 @@ export async function setNetworkEnabled(network: "mtn" | "at" | "telecel" | "at_
     const { networks } = await getSettings();
     await updateSetting(staff, "networks", { ...networks, [network]: enabled }, "setting.network");
     return { ok: true, message: `${network.toUpperCase()} is now ${enabled ? "on" : "off (customers see “temporarily unavailable”)"}.` };
+  });
+}
+
+// Owner: mark a Utilities / Result Checkers / Gift Cards item in or out of stock.
+export async function setItemStock(category: CategoryKey, item: string, inStock: boolean) {
+  return guard("owner", async (staff) => {
+    const found = OTHER_PRODUCTS[category]?.items.find((i) => i.key === item);
+    if (!found) return { ok: false, message: "Unknown item." };
+    const { item_stock } = await getSettings();
+    await updateSetting(staff, "item_stock", { ...item_stock, [stockKey(category, item)]: inStock }, "setting.item_stock");
+    return { ok: true, message: `${found.name} is ${inStock ? "back in stock" : "now out of stock"}.` };
   });
 }
 

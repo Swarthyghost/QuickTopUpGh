@@ -13,13 +13,13 @@ const NETWORKS = [["mtn", "MTN data"], ["at", "AT iShare data"], ["telecel", "Te
 
 // Remount a table when its saved data changes, so its edit drafts start fresh.
 const version = (rows: ProductRow[]) =>
-  rows.map((r) => [r.id, r.cost_price, r.selling_price, r.supplier_code, r.validity, r.active].join(":")).join("|");
+  rows.map((r) => [r.id, r.cost_price, r.selling_price, r.supplier_code, r.validity, r.active, r.in_stock].join(":")).join("|");
 
 export default async function ProductsPage() {
   const staff = await requireStaffPage();
   const isOwner = staff.role === "owner";
   const [{ data }, settings] = await Promise.all([
-    createAdminClient().from("products").select("id, type, network, name, size, validity, supplier_code, cost_price, selling_price, active, sort").order("network").order("sort"),
+    createAdminClient().from("products").select("id, type, network, name, size, validity, supplier_code, cost_price, selling_price, active, in_stock, sort").order("network").order("sort"),
     getSettings(),
   ]);
   const products = (data ?? []) as ProductRow[];

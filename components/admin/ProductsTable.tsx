@@ -4,7 +4,7 @@ import { Eye, Plus, RefreshCw, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { addProduct, applyMarkup, saveProducts, setProductActive, syncFromSupplier, type MarkupMode } from "@/app/admin/products/actions";
+import { addProduct, applyMarkup, saveProducts, setProductActive, setProductStock, syncFromSupplier, type MarkupMode } from "@/app/admin/products/actions";
 import { ghs, marginOf } from "@/lib/admin/format";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -16,7 +16,7 @@ import { Switch } from "./ui/switch";
 
 export type ProductRow = {
   id: string; type: "data" | "airtime"; network: string; name: string; size: string | null; validity: string;
-  supplier_code: string | null; cost_price: number | null; selling_price: number; active: boolean;
+  supplier_code: string | null; cost_price: number | null; selling_price: number; active: boolean; in_stock: boolean;
 };
 
 type Draft = { cost_price: string; selling_price: string; supplier_code: string; validity: string };
@@ -60,8 +60,16 @@ export function ProductsTable({ title, network, kind, rows, canEdit, minMargin }
   }
 
   function toggle(id: string, active: boolean) {
+    run(setProductActive(id, active));
+  }
+
+  function toggleStock(id: string, inStock: boolean) {
+    run(setProductStock(id, inStock));
+  }
+
+  function run(action: Promise<{ ok: boolean; message: string }>) {
     start(async () => {
-      const res = await setProductActive(id, active);
+      const res = await action;
       if (res.ok) { toast.success(res.message); router.refresh(); } else toast.error(res.message);
     });
   }
@@ -81,7 +89,7 @@ export function ProductsTable({ title, network, kind, rows, canEdit, minMargin }
             No bundles yet. {canEdit ? "Use “Add bundle” to add sizes and prices." : "The owner hasn't added any."} Customers see this network as “Coming soon”.
           </p>
         ) : (
-        <table className="w-full min-w-[720px] text-[13px]">
+        <table className="w-full min-w-[800px] text-[13px]">
           <thead>
             <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
               <th className="py-2 pr-3 font-semibold">{isAirtime ? "Product" : "Bundle"}</th>
@@ -90,6 +98,7 @@ export function ProductsTable({ title, network, kind, rows, canEdit, minMargin }
               <th className="py-2 pr-3 font-semibold">{isAirtime ? "Cost per GH₵1" : "Cost"}</th>
               <th className="py-2 pr-3 font-semibold">{isAirtime ? "Price per GH₵1" : "Selling"}</th>
               <th className="py-2 pr-3 font-semibold">Margin</th>
+              <th className="py-2 pr-3 font-semibold">In stock</th>
               <th className="py-2 font-semibold">Active</th>
             </tr>
           </thead>
@@ -113,6 +122,12 @@ export function ProductsTable({ title, network, kind, rows, canEdit, minMargin }
                         {low && <Badge tone="red" className="ml-1.5">Below {minMargin}%</Badge>}
                       </span>
                     )}
+                  </td>
+                  <td className="py-2 pr-3">
+                    <div className="flex items-center gap-2">
+                      <Switch checked={r.in_stock} disabled={!canEdit || pending} onCheckedChange={(v) => toggleStock(r.id, v)} aria-label={`${r.name} in stock`} />
+                      {!r.in_stock && <Badge tone="red">Out</Badge>}
+                    </div>
                   </td>
                   <td className="py-2"><Switch checked={r.active} disabled={!canEdit || pending} onCheckedChange={(v) => toggle(r.id, v)} aria-label={`${r.name} active`} /></td>
                 </tr>

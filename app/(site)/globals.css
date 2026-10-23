@@ -402,7 +402,9 @@ p { margin: 0; }
   font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer;
   transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
-.size-btn:hover { border-color: var(--text); }
+.size-btn:hover:not(:disabled) { border-color: var(--text); }
+.size-btn:disabled { cursor: not-allowed; opacity: .5; }
+.size-btn__out { display: block; margin-top: 2px; font-size: .62rem; font-weight: 700; color: var(--bad); }
 .size-btn.is-picked { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); }
 .buy-form[data-net="mtn"] .size-btn[aria-checked="true"] { background: var(--mtn); border-color: var(--mtn); color: var(--on-yellow); }
 .buy-form[data-net="at"] .size-btn[aria-checked="true"], .buy-form[data-net="at_bigtime"] .size-btn[aria-checked="true"] { background: linear-gradient(120deg, var(--at), #0033a0); border-color: transparent; color: #fff; }
@@ -464,6 +466,9 @@ p { margin: 0; }
 .soon-card__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--yellow); color: var(--on-yellow); }
 .soon-card__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .soon-badge--live { background: color-mix(in srgb, var(--ok) 15%, transparent) !important; border-color: transparent !important; color: var(--ok) !important; }
+.soon-badge--out { background: color-mix(in srgb, var(--bad) 14%, transparent) !important; border-color: transparent !important; color: var(--bad) !important; }
+.soon-card--out .soon-card__icon { filter: grayscale(1); opacity: .55; }
+.soon-card--out h3, .soon-card--out p { opacity: .6; }
 .soon-badge--tag { background: var(--yellow) !important; border-color: var(--yellow) !important; color: var(--on-yellow) !important; }
 .soon-badge {
   align-self: flex-start; padding: 4px 12px; border-radius: 999px;

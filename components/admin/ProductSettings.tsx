@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { saveThresholds, setCategory, setNetworkEnabled } from "@/app/admin/products/actions";
+import { saveThresholds, setCategory, setItemStock, setNetworkEnabled } from "@/app/admin/products/actions";
 import type { AdminSettings } from "@/lib/admin/settings";
+import { OTHER_PRODUCTS, stockKey, type CategoryKey } from "@/lib/other-products";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -78,6 +79,29 @@ export function ProductSettings({ settings, isOwner }: { settings: AdminSettings
           {isOwner && (
             <Button className="mt-3 w-full" size="sm" disabled={pending} onClick={() => run(saveThresholds(Number(minMargin), Number(lowBal)))}>Save thresholds</Button>
           )}
+        </CardContent>
+      </Card>
+
+      <Card className="lg:col-span-3">
+        <CardHeader><CardTitle>Other products · In stock</CardTitle><span className="text-xs text-muted-foreground">Off shows “Out of stock” to customers</span></CardHeader>
+        <CardContent className="grid gap-5 sm:grid-cols-3">
+          {(Object.keys(OTHER_PRODUCTS) as CategoryKey[]).map((cat) => (
+            <div key={cat} className="space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{OTHER_PRODUCTS[cat].label}</p>
+              {OTHER_PRODUCTS[cat].items.filter((i) => i.key).map((item) => {
+                const inStock = settings.item_stock[stockKey(cat, item.key!)] !== false;
+                return (
+                  <div key={item.key} className="flex items-center justify-between">
+                    <span className="text-sm font-medium">{item.name}</span>
+                    <div className="flex items-center gap-2">
+                      {!inStock && <Badge tone="red">Out</Badge>}
+                      <Switch checked={inStock} disabled={!isOwner || pending} onCheckedChange={(v) => run(setItemStock(cat, item.key!, v))} aria-label={`${item.name} in stock`} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </CardContent>
       </Card>
     </div>

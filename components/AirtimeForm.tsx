@@ -11,7 +11,7 @@ import { useToast } from "./Toast";
 
 const LABELS: Record<NetworkKey, string> = { mtn: "MTN", at: "AirtelTigo", telecel: "Telecel", at_bigtime: "AT BigTime" };
 
-export function AirtimeForm({ networksOn }: { networksOn: NetworkSwitches }) {
+export function AirtimeForm({ networksOn, inStock }: { networksOn: NetworkSwitches; inStock: NetworkSwitches }) {
   const toast = useToast();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -60,7 +60,7 @@ export function AirtimeForm({ networksOn }: { networksOn: NetworkSwitches }) {
 
   return (
     <form className="buy-form buy-form--picker" data-net={network ?? undefined} onSubmit={onSubmit} noValidate>
-      <NetworkPicker value={network} onChange={setNetwork} labels={LABELS} networksOn={networksOn} keys={AIRTIME_NETWORK_KEYS} />
+      <NetworkPicker value={network} onChange={setNetwork} labels={LABELS} networksOn={networksOn} keys={AIRTIME_NETWORK_KEYS} outOfStock={AIRTIME_NETWORK_KEYS.filter((k) => !inStock[k])} />
 
       {network && (
         <div className="form-steps" key={network}>
