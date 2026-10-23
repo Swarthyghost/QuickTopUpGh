@@ -29,7 +29,11 @@ type Product = "data" | "airtime";
 const keyFor = (product: Product) =>
   product === "data" ? process.env.KINGFLEXY_API_KEY : process.env.KINGFLEXY_COMMISSION_KEY;
 
-type Reply = { ok: boolean; httpStatus: number; body: { success?: boolean; data?: Record<string, unknown>; message?: string; error?: string } | null };
+type Reply = {
+  ok: boolean;
+  httpStatus: number;
+  body: { success?: boolean; data?: Record<string, unknown>; message?: string; error?: string | { code?: number; message?: string } } | null;
+};
 
 async function call(product: Product, path: string, init?: RequestInit): Promise<Reply> {
   const key = keyFor(product);
@@ -44,8 +48,11 @@ async function call(product: Product, path: string, init?: RequestInit): Promise
   return { ok: res.ok && body?.success !== false, httpStatus: res.status, body };
 }
 
-const errorText = (r: Reply) =>
-  r.body?.message ?? r.body?.error ?? `KingFlexy returned HTTP ${r.httpStatus}`;
+// Errors come back as { error: "..." } or { error: { code, message } }.
+const errorText = (r: Reply) => {
+  const err = r.body?.error;
+  return (typeof err === "object" ? err?.message : err) ?? r.body?.message ?? `KingFlexy returned HTTP ${r.httpStatus}`;
+};
 
 const parseRef = (supplierRef: string): [Product, string] => {
   const [product, ...rest] = supplierRef.split(":");
