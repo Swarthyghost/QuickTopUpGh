@@ -2,7 +2,7 @@
 
 import { Eye, Plus, RefreshCw, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { addProduct, applyMarkup, saveProducts, setProductActive, syncFromSupplier, type MarkupMode } from "@/app/admin/products/actions";
 import { ghs, marginOf } from "@/lib/admin/format";
@@ -41,6 +41,16 @@ export function ProductsTable({ title, network, kind, rows, canEdit, minMargin }
   const isAirtime = kind === "airtime";
 
   const set = (id: string, patch: Partial<Draft>) => setDrafts((d) => ({ ...d, [id]: { ...d[id], ...patch } }));
+  const discard = () => setDrafts(Object.fromEntries(rows.map((r) => [r.id, toDraft(r)])));
+
+  // Warn before leaving the page with unsaved edits.
+  const hasChanges = dirty.length > 0;
+  useEffect(() => {
+    if (!hasChanges) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasChanges]);
 
   function save() {
     start(async () => {
@@ -61,12 +71,6 @@ export function ProductsTable({ title, network, kind, rows, canEdit, minMargin }
       <CardHeader className="flex-wrap">
         <CardTitle className="text-base">{title}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
-          {canEdit && dirty.length > 0 && (
-            <>
-              <Button variant="ghost" size="sm" onClick={() => setDrafts(Object.fromEntries(rows.map((r) => [r.id, toDraft(r)])))}>Discard</Button>
-              <Button variant="primary" size="sm" onClick={save} disabled={pending}><Save />Save {dirty.length} {dirty.length === 1 ? "change" : "changes"}</Button>
-            </>
-          )}
           {canEdit && !isAirtime && <AddBundle network={network} title={title} />}
           {canEdit && !isAirtime && rows.length > 0 && <MarkupTool network={network} rows={rows} />}
         </div>
@@ -118,6 +122,19 @@ export function ProductsTable({ title, network, kind, rows, canEdit, minMargin }
         </table>
         )}
       </CardContent>
+      {canEdit && hasChanges && (
+        // Sticks to the bottom of the screen while this table is in view, so Save is always reachable.
+        <div className="sticky bottom-4 z-20 mx-3 mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-card p-3 shadow-lg sm:mx-4 sm:mb-4">
+          <div className="text-sm">
+            <p className="font-semibold">{dirty.length} unsaved {dirty.length === 1 ? "change" : "changes"} · {title}</p>
+            <p className="text-xs text-muted-foreground">Customers see the new prices once you save.</p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={discard} disabled={pending}>Discard</Button>
+            <Button variant="primary" size="sm" onClick={save} disabled={pending}><Save />{pending ? "Saving…" : "Save changes"}</Button>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
