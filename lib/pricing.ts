@@ -1,5 +1,5 @@
 import "server-only";
-import { AIRTIME_MAX, NETWORK_KEYS, checkPhone, type NetworkKey } from "./catalog";
+import { AIRTIME_MAX, NETWORK_KEYS, checkPhone, readNetworkSwitches, type NetworkKey } from "./catalog";
 import { createAdminClient } from "./supabase/admin";
 
 export type PricedOrder = {
@@ -26,7 +26,10 @@ export async function priceOrder(input: unknown): Promise<PricedOrder | { error:
 
   const admin = createAdminClient();
   const { data: networks } = await admin.from("settings").select("value").eq("key", "networks").maybeSingle();
-  if (networks?.value?.[network] === false) return { error: "This network is temporarily unavailable. Please try again later." };
+  const switches = readNetworkSwitches(networks?.value);
+  if (!(o.type === "airtime" ? switches.airtime : switches.data)[network]) {
+    return { error: `${o.type === "airtime" ? "Airtime" : "Data"} for this network is temporarily unavailable. Please try again later.` };
+  }
 
   if (o.type === "airtime") {
     const amount = round2(Number(o.amount));

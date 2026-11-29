@@ -43,5 +43,13 @@ export type OrderRequest =
 
 export type NetworkSwitches = Record<NetworkKey, boolean>;
 
+// settings.networks holds the data switch per network, plus airtime switches under "airtime":
+// { mtn: true, at: true, ..., airtime: { mtn: true, at: true, telecel: true } }. Missing = on.
+export function readNetworkSwitches(value: unknown): { data: NetworkSwitches; airtime: NetworkSwitches } {
+  const { airtime, ...data } = (value ?? {}) as Partial<NetworkSwitches> & { airtime?: Partial<NetworkSwitches> };
+  const on: NetworkSwitches = { mtn: true, at: true, telecel: true, at_bigtime: true };
+  return { data: { ...on, ...data }, airtime: { ...on, ...airtime } };
+}
+
 export const WALLET_MIN = 5;
 export const WALLET_MAX = 5000;

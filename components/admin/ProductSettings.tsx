@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveThresholds, setCategory, setItemStock, setNetworkEnabled } from "@/app/admin/products/actions";
 import type { AdminSettings } from "@/lib/admin/settings";
@@ -12,7 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Input, Label } from "./ui/field";
 import { Switch } from "./ui/switch";
 
-const NETS = [["mtn", "MTN"], ["at", "AirtelTigo"], ["telecel", "Telecel"], ["at_bigtime", "AT BigTime"]] as const;
+// Airtime has no AT BigTime (it's a data-only product).
+const NETS = [["mtn", "MTN", true], ["at", "AirtelTigo", true], ["telecel", "Telecel", true], ["at_bigtime", "AT BigTime", false]] as const;
 const CATS = [["utilities", "Utilities"], ["results", "Result Checkers"], ["gift_cards", "Gift Cards"]] as const;
 
 export function ProductSettings({ settings, isOwner }: { settings: AdminSettings; isOwner: boolean }) {
@@ -32,15 +33,20 @@ export function ProductSettings({ settings, isOwner }: { settings: AdminSettings
       <Card>
         <CardHeader><CardTitle>Networks</CardTitle><span className="text-xs text-muted-foreground">Outage switch</span></CardHeader>
         <CardContent className="space-y-3">
-          {NETS.map(([k, label]) => (
-            <div key={k} className="flex items-center justify-between">
-              <span className="text-sm font-medium">{label}</span>
-              <div className="flex items-center gap-2">
-                {!settings.networks[k] && <Badge tone="red">Off</Badge>}
-                <Switch checked={settings.networks[k]} disabled={pending} onCheckedChange={(v) => run(setNetworkEnabled(k, v))} aria-label={`${label} on or off`} />
-              </div>
-            </div>
-          ))}
+          <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-5 gap-y-3">
+            <span />
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Data</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Airtime</span>
+            {NETS.map(([k, label, hasAirtime]) => (
+              <Fragment key={k}>
+                <span className="text-sm font-medium">{label}</span>
+                <Switch checked={settings.networks[k]} disabled={pending} onCheckedChange={(v) => run(setNetworkEnabled("data", k, v))} aria-label={`${label} data on or off`} />
+                {hasAirtime
+                  ? <Switch checked={settings.airtime_networks[k]} disabled={pending} onCheckedChange={(v) => run(setNetworkEnabled("airtime", k, v))} aria-label={`${label} airtime on or off`} />
+                  : <span className="text-center text-xs text-muted-foreground">—</span>}
+              </Fragment>
+            ))}
+          </div>
           <p className="text-xs text-muted-foreground">When off, customers see “Temporarily unavailable” and can&apos;t order.</p>
         </CardContent>
       </Card>

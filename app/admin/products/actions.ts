@@ -119,12 +119,18 @@ async function updateSetting(staff: Staff, key: string, value: unknown, action: 
   await audit({ admin: staff, action, entity: "setting", entityId: key, before: old?.value ?? null, after: value });
 }
 
-// Support or owner: switch a whole network off during an outage.
-export async function setNetworkEnabled(network: "mtn" | "at" | "telecel" | "at_bigtime", enabled: boolean) {
+const NETWORK_NAME = { mtn: "MTN", at: "AirtelTigo", telecel: "Telecel", at_bigtime: "AT BigTime" } as const;
+
+// Support or owner: switch a network's data or airtime off (e.g. during an outage).
+export async function setNetworkEnabled(kind: "data" | "airtime", network: keyof typeof NETWORK_NAME, enabled: boolean) {
   return guard("support", async (staff) => {
-    const { networks } = await getSettings();
-    await updateSetting(staff, "networks", { ...networks, [network]: enabled }, "setting.network");
-    return { ok: true, message: `${network.toUpperCase()} is now ${enabled ? "on" : "off (customers see “temporarily unavailable”)"}.` };
+    if (!(network in NETWORK_NAME) || (kind !== "data" && kind !== "airtime")) return { ok: false, message: "Unknown network." };
+    const { networks, airtime_networks } = await getSettings();
+    const next = kind === "data"
+      ? { ...networks, [network]: enabled, airtime: airtime_networks }
+      : { ...networks, airtime: { ...airtime_networks, [network]: enabled } };
+    await updateSetting(staff, "networks", next, `setting.network.${kind}`);
+    return { ok: true, message: `${NETWORK_NAME[network]} ${kind} is now ${enabled ? "on" : "off (customers see “temporarily unavailable”)"}.` };
   });
 }
 

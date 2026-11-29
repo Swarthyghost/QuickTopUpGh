@@ -5,7 +5,7 @@ import { getStorefront } from "@/lib/products";
 export const metadata = { title: "Data & Airtime — QuickTopUpGh" };
 
 export default async function BuyPage() {
-  const { bundles, networksOn, airtimeInStock } = await getStorefront();
+  const { bundles, networksOn, airtimeOn, airtimeInStock } = await getStorefront();
 
   return (
     <main className="page">
@@ -25,7 +25,7 @@ export default async function BuyPage() {
             <h2>Buy Airtime</h2>
             <p>Pick a network, enter an amount, and top up instantly.</p>
           </div>
-          <AirtimeForm networksOn={networksOn} inStock={airtimeInStock} />
+          <AirtimeForm networksOn={airtimeOn} inStock={airtimeInStock} />
         </div>
       </section>
     </main>

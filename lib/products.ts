@@ -1,5 +1,5 @@
 import "server-only";
-import { NETWORK_KEYS, type Bundle, type NetworkKey, type NetworkSwitches } from "./catalog";
+import { NETWORK_KEYS, readNetworkSwitches, type Bundle, type NetworkKey, type NetworkSwitches } from "./catalog";
 import { OTHER_PRODUCTS, stockKey, type CategoryKey } from "./other-products";
 import { createClient } from "./supabase/server";
 
@@ -8,15 +8,16 @@ export type CategoryState = "coming_soon" | "live";
 
 export type Storefront = {
   bundles: Record<NetworkKey, Bundle[]>;
+  /** Data switch per network (admin → Products → Networks). */
   networksOn: NetworkSwitches;
+  /** Airtime switch per network. */
+  airtimeOn: NetworkSwitches;
   /** Airtime per network: false when switched out of stock (or hidden) in admin. */
   airtimeInStock: NetworkSwitches;
   categories: Record<CategoryKey, CategoryState>;
   /** Utilities / Result Checkers / Gift Cards items switched out of stock, keyed "<category>.<item>". */
   itemStock: Record<string, boolean>;
 };
-
-const ALL_ON: NetworkSwitches = { mtn: true, at: true, telecel: true, at_bigtime: true };
 
 // Active data bundles plus the network and category switches, for the customer site.
 export async function getStorefront(): Promise<Storefront> {
@@ -36,7 +37,8 @@ export async function getStorefront(): Promise<Storefront> {
   const get = (key: string) => settings?.find((s) => s.key === key)?.value;
   return {
     bundles,
-    networksOn: { ...ALL_ON, ...(get("networks") ?? {}) },
+    networksOn: readNetworkSwitches(get("networks")).data,
+    airtimeOn: readNetworkSwitches(get("networks")).airtime,
     airtimeInStock,
     categories: { utilities: "coming_soon", results: "coming_soon", gift_cards: "coming_soon", ...(get("categories") ?? {}) },
     itemStock: get("item_stock") ?? {},
