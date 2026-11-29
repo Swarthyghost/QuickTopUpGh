@@ -8,6 +8,9 @@ import { requireStaffPage } from "@/lib/admin/auth";
 import { NETWORK_LABEL, ghs, profit, when, type OrderStatus } from "@/lib/admin/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+// Leaves time for the post-dispatch status follow-up (lib/fulfil.ts followUpOrder).
+export const maxDuration = 60;
+
 export const metadata = { title: "Order — Admin" };
 
 const EVENT_ICON: Record<string, typeof Clock> = {

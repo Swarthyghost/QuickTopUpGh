@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { OrderHistory } from "@/components/OrderHistory";
 import { SignOutButton } from "@/components/SignOutButton";
 import { cedi } from "@/lib/catalog";
+import { reconcileOpenOrders } from "@/lib/fulfil";
 import { getViewer } from "@/lib/supabase/server";
 
 export const metadata = { title: "My Profile — QuickTopUpGh" };
@@ -9,6 +10,7 @@ export const metadata = { title: "My Profile — QuickTopUpGh" };
 export default async function ProfilePage() {
   const viewer = await getViewer();
   if (!viewer) redirect("/login?next=/profile");
+  await reconcileOpenOrders({ userId: viewer.id });
 
   return (
     <main className="page container">

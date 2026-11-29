@@ -8,6 +8,7 @@ import { Badge } from "@/components/admin/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/admin/ui/card";
 import { cn } from "@/components/admin/ui/cn";
 import { requireStaffPage } from "@/lib/admin/auth";
+import { reconcileOpenOrders } from "@/lib/fulfil";
 import { NETWORK_LABEL, ghs, when } from "@/lib/admin/format";
 import { NEEDS_ATTENTION_OR, ORDER_COLUMNS, withUsernames, type AdminOrder } from "@/lib/admin/orders";
 import { getSettings } from "@/lib/admin/settings";
@@ -44,6 +45,7 @@ function Stat({ label, value, now, before, spark, color, note }: {
 
 export default async function OverviewPage() {
   const staff = await requireStaffPage();
+  await reconcileOpenOrders();
   const admin = createAdminClient();
   const [stats, settings, supplier, { data: attentionRows }] = await Promise.all([
     getOverviewStats(),

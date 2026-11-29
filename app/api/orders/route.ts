@@ -6,6 +6,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getSupplier } from "@/lib/suppliers";
 
+// Leaves time for the post-dispatch status follow-up (lib/fulfil.ts followUpOrder).
+export const maxDuration = 60;
+
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export async function POST(request: Request) {

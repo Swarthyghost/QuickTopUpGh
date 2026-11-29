@@ -4,6 +4,7 @@ import { DeliveryPill, EmptyState, PaymentPill } from "@/components/admin/OrderB
 import { Card } from "@/components/admin/ui/card";
 import { cn } from "@/components/admin/ui/cn";
 import { requireStaffPage } from "@/lib/admin/auth";
+import { reconcileOpenOrders } from "@/lib/fulfil";
 import { NETWORK_LABEL, STATUS_LABEL, ghs, profit, when } from "@/lib/admin/format";
 import { PAGE_SIZE, listOrders, type OrderFilters } from "@/lib/admin/orders";
 
@@ -15,6 +16,7 @@ const product = (o: { type: string; bundle: string | null }) => (o.type === "dat
 
 export default async function OrdersPage({ searchParams }: { searchParams: SP }) {
   await requireStaffPage();
+  await reconcileOpenOrders();
   const sp = await searchParams;
   const filters: OrderFilters = {
     q: sp.q, status: sp.status, network: sp.network, type: sp.type, from: sp.from, to: sp.to, tab: sp.tab,

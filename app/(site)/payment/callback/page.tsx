@@ -2,6 +2,9 @@ import Link from "next/link";
 import { paystackEnabled } from "@/lib/paystack";
 import { settlePayment } from "@/lib/settle";
 
+// Leaves time for the post-dispatch status follow-up (lib/fulfil.ts followUpOrder).
+export const maxDuration = 60;
+
 export const metadata = { title: "Payment — QuickTopUpGh" };
 
 export default async function PaymentCallback({

@@ -84,11 +84,11 @@ export async function applySupplierStatus(
   return true;
 }
 
-const FOLLOW_UP_CHECKS = 5;
-const FOLLOW_UP_GAP_MS = 10_000;
+const FOLLOW_UP_CHECKS = 8;
+const FOLLOW_UP_GAP_MS = 6_000;
 
 // Webhooks are fire-and-forget, so after sending an order we also ask the supplier for its
-// status a few times (~50s). Most orders finish well inside that; "Check status" covers the rest.
+// status a few times (~50s; routes that call this set maxDuration so it isn't cut short). Most orders finish well inside that; "Check status" covers the rest.
 export async function followUpOrder(orderId: string) {
   const admin = createAdminClient();
   for (let i = 0; i < FOLLOW_UP_CHECKS; i++) {
@@ -108,4 +108,37 @@ export async function followUpOrder(orderId: string) {
       console.warn("Order follow-up check failed", orderId, e);
     }
   }
+}
+
+const RECONCILE_LIMIT = 10;
+const RECONCILE_BUDGET_MS = 5_000;
+
+// Safety net for missed webhooks and cut-short follow-ups: asks the supplier about paid orders
+// still processing/queued and records any that finished. Runs when staff open the admin and when
+// customers open their order history, capped so a slow supplier can't hold the page up.
+export async function reconcileOpenOrders(opts: { userId?: string } = {}) {
+  const admin = createAdminClient();
+  let query = admin
+    .from("orders").select("id, supplier, supplier_ref")
+    .eq("paid", true).in("status", ["processing", "queued"]).is("refund_status", null)
+    .not("supplier_ref", "is", null).neq("supplier", "manual")
+    .lt("created_at", new Date(Date.now() - 30_000).toISOString())
+    .order("created_at", { ascending: false }).limit(RECONCILE_LIMIT);
+  if (opts.userId) query = query.eq("user_id", opts.userId);
+  const { data: open } = await query;
+  if (!open?.length) return;
+
+  const work = Promise.all(open.map(async (o) => {
+    const supplier = getSupplier(o.supplier);
+    if (!supplier.connected) return;
+    try {
+      const { status, raw } = await supplier.checkStatus(o.supplier_ref!);
+      if (status === "delivered" || status === "failed") {
+        await applySupplierStatus(o.id, status, status === "delivered" ? `Delivered (confirmed by ${supplier.name})` : `Failed at ${supplier.name}`, raw);
+      }
+    } catch (e) {
+      console.warn("Order status check failed", o.id, e);
+    }
+  }));
+  await Promise.race([work, new Promise((r) => setTimeout(r, RECONCILE_BUDGET_MS))]);
 }

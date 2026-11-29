@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { isValidSignature, paystackEnabled } from "@/lib/paystack";
 import { settlePayment } from "@/lib/settle";
 
+// Leaves time for the post-dispatch status follow-up (lib/fulfil.ts followUpOrder).
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   if (!paystackEnabled()) return new NextResponse(null, { status: 404 });
 
