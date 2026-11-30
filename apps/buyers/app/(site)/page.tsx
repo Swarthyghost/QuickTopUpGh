@@ -5,7 +5,6 @@ import { cedi } from "@/lib/catalog";
 import { getViewer } from "@/lib/supabase/server";
 
 const PERKS = [
-  { icon: "∞", label: "Non-expiry" },
   { icon: "⚡", label: "Instant delivery" },
   { icon: "🔒", label: "Secure payment" },
   { icon: "✓", label: "No hidden fees" },
