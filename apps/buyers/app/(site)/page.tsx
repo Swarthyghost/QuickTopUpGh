@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { HeroSlider } from "@/components/HeroSlider";
-import { Icon, type IconName } from "@/components/Icons";
 import { QuickLinks } from "@/components/QuickLinks";
 import { cedi } from "@/lib/catalog";
 import { getViewer } from "@/lib/supabase/server";
 
-const PERKS: { icon: IconName; label: string }[] = [
-  { icon: "bolt", label: "Instant delivery" },
-  { icon: "shieldCheck", label: "Secure payment" },
-  { icon: "check", label: "No hidden fees" },
+const PERKS = [
+  { icon: "∞", label: "Non-expiry" },
+  { icon: "⚡", label: "Instant delivery" },
+  { icon: "🔒", label: "Secure payment" },
+  { icon: "✓", label: "No hidden fees" },
 ];
 
 const today = () =>
@@ -52,7 +52,7 @@ export default async function Home() {
         <p className="intro__networks">MTN, Telecel &amp; AirtelTigo Data Bundles.</p>
         <ul className="intro__perks">
           {PERKS.map((p) => (
-            <li key={p.label}><span className="perk-icon"><Icon name={p.icon} size={16} /></span>{p.label}</li>
+            <li key={p.label}><span className="perk-icon">{p.icon}</span>{p.label}</li>
           ))}
         </ul>
       </section>
