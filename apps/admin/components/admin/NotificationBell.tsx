@@ -1,9 +1,10 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
+import { Input, Select } from "./ui/field";
 
 type PurchaseNotification = {
   id: number;
@@ -33,6 +34,8 @@ export function NotificationBell({ staffId }: { staffId: string }) {
   const [readThrough, setReadThrough] = useState(0);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<"all" | "airtime" | "data">("all");
   const cursor = useRef<number | null>(null);
   const readThroughRef = useRef(0);
 
@@ -85,6 +88,22 @@ export function NotificationBell({ staffId }: { staffId: string }) {
   }, [staffId]);
 
   const unread = notifications.filter((item) => item.id > readThrough).length;
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredNotifications = notifications.filter((item) => {
+    if (typeFilter !== "all" && item.order.type !== typeFilter) return false;
+    if (!normalizedSearch) return true;
+
+    return [
+      item.order.phone,
+      item.order.network,
+      item.order.type,
+      item.order.bundle,
+      item.order.reference,
+      item.order.id,
+      item.order.payment_method,
+      item.order.amount,
+    ].some((value) => String(value ?? "").toLowerCase().includes(normalizedSearch));
+  });
 
   function toggle() {
     const nextOpen = !open;
@@ -104,6 +123,7 @@ export function NotificationBell({ staffId }: { staffId: string }) {
         size="icon"
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
+        aria-controls={open ? "purchase-notifications" : undefined}
         onClick={toggle}
         className="relative"
       >
@@ -111,16 +131,46 @@ export function NotificationBell({ staffId }: { staffId: string }) {
         {unread > 0 && <span className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none text-white">{unread > 99 ? "99+" : unread}</span>}
       </Button>
       {open && (
-        <section className="absolute right-4 top-full z-50 mt-2 flex max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl sm:right-6" aria-label="Purchase notifications">
+        <section id="purchase-notifications" className="absolute right-4 top-full z-50 mt-2 flex max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl sm:right-6" aria-label="Purchase notifications">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <h2 className="text-sm font-bold">Purchase notifications</h2>
-            <Link href="/admin/orders" onClick={() => setOpen(false)} className="text-xs font-semibold text-primary hover:underline">All orders</Link>
+            <div className="flex items-center gap-2">
+              <Link href="/admin/orders" onClick={() => setOpen(false)} className="text-xs font-semibold text-primary hover:underline">All orders</Link>
+              <Button variant="ghost" size="icon" className="size-7" aria-label="Close notifications" onClick={() => setOpen(false)}>
+                <X />
+              </Button>
+            </div>
+          </div>
+          <div className="space-y-2 border-b border-border p-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search phone, product, reference…"
+                aria-label="Search purchase notifications"
+                className="pl-9"
+              />
+            </div>
+            <Select
+              value={typeFilter}
+              onChange={(event) => {
+                const value = event.target.value;
+                setTypeFilter(value === "airtime" || value === "data" ? value : "all");
+              }}
+              aria-label="Filter notifications by product type"
+            >
+              <option value="all">All products</option>
+              <option value="data">Data</option>
+              <option value="airtime">Airtime</option>
+            </Select>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {error ? (
               <p role="status" className="px-4 py-5 text-sm text-danger">{error}</p>
-            ) : notifications.length ? (
-              notifications.slice(0, 20).map((item) => (
+            ) : filteredNotifications.length ? (
+              filteredNotifications.slice(0, 20).map((item) => (
                 <Link
                   key={item.id}
                   href={`/admin/orders/${item.order_id}`}
@@ -135,6 +185,8 @@ export function NotificationBell({ staffId }: { staffId: string }) {
                   <span className="mt-1 block text-xs text-muted-foreground">{item.order.phone} · {formatTime(item.created_at)}</span>
                 </Link>
               ))
+            ) : notifications.length ? (
+              <p className="px-4 py-6 text-center text-sm text-muted-foreground">No notifications match these filters.</p>
             ) : (
               <p className="px-4 py-6 text-center text-sm text-muted-foreground">No purchases yet.</p>
             )}

@@ -10,7 +10,10 @@ async function proxySupplierBalance(request: Request) {
   try {
     const upstream = await fetch(apiUrl("/api/admin/supplier-balance"), {
       method: request.method,
-      headers: { cookie },
+      headers: {
+        cookie,
+        origin: request.headers.get("origin") ?? new URL(request.url).origin,
+      },
       cache: "no-store",
     });
 

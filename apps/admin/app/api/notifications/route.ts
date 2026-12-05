@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     .eq("type", "payment_received");
 
   query = after === null
-    ? query.order("id", { ascending: false }).limit(20)
+    ? query.order("id", { ascending: false }).limit(50)
     : query.gt("id", after).order("id", { ascending: true }).limit(50);
 
   const { data, error } = await query;
