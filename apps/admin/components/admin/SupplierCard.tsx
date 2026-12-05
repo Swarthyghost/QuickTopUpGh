@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, PlugZap, RefreshCw } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ghs, when } from "@/lib/admin/format";
 import { apiUrl } from "@/lib/api-url";
@@ -17,6 +17,29 @@ export function SupplierCard({ initial, threshold }: { initial: SupplierBalance;
   const [data, setData] = useState(initial);
   const [pending, start] = useTransition();
   const low = data.ok && data.balance !== null && data.balance < threshold;
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch(apiUrl("/api/admin/supplier-balance"), {
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error(`Supplier balance request failed (${res.status}).`);
+        const next: SupplierBalance = await res.json();
+        if (active) setData(next);
+      } catch (error) {
+        console.error("Could not load supplier balance from API", error);
+        if (active) toast.error("Couldn't load the supplier balance.");
+      }
+    };
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const refresh = () =>
     start(async () => {
