@@ -1,11 +1,42 @@
+import { headers } from "next/headers";
 import Link from "next/link";
-import { paystackEnabled } from "@/lib/paystack";
-import { settlePayment } from "@/lib/settle";
+import { apiUrl } from "@/lib/api-url";
+
+type PaymentConfirmation = {
+  ok: boolean;
+  kind?: "order" | "topup" | "already" | "unknown";
+};
 
 // Leaves time for the post-dispatch status follow-up (lib/fulfil.ts followUpOrder).
 export const maxDuration = 60;
 
 export const metadata = { title: "Payment — QuickTopUpGh" };
+
+async function confirmPayment(reference: string): Promise<PaymentConfirmation> {
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim()
+    ?? requestHeaders.get("host");
+  if (!host) throw new Error("Could not determine the storefront origin.");
+
+  const protocol = requestHeaders.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? "https";
+  const origin = new URL(`${protocol}://${host}`).origin;
+  const response = await fetch(apiUrl("/api/paystack/confirm"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: origin },
+    body: JSON.stringify({ reference }),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`Payment confirmation failed (${response.status}).`);
+  const result: unknown = await response.json();
+  if (typeof result !== "object" || result === null || !("ok" in result) || typeof result.ok !== "boolean") {
+    throw new Error("Invalid payment confirmation response.");
+  }
+  const kind = "kind" in result ? result.kind : undefined;
+  if (kind !== undefined && kind !== "order" && kind !== "topup" && kind !== "already" && kind !== "unknown") {
+    throw new Error("Invalid payment confirmation response.");
+  }
+  return { ok: result.ok, ...(kind ? { kind } : {}) };
+}
 
 export default async function PaymentCallback({
   searchParams,
@@ -15,9 +46,13 @@ export default async function PaymentCallback({
   const params = await searchParams;
   const reference = params.reference ?? params.trxref;
 
-  let result: Awaited<ReturnType<typeof settlePayment>> | null = null;
-  if (reference && paystackEnabled()) {
-    result = await settlePayment(reference).catch(() => null);
+  let result: PaymentConfirmation | null = null;
+  if (reference) {
+    try {
+      result = await confirmPayment(reference);
+    } catch (error) {
+      console.error("Could not confirm payment from storefront callback", error);
+    }
   }
 
   const ok = result?.ok === true;
