@@ -37,13 +37,22 @@ export function SupplierCard({ initial, threshold }: { initial: SupplierBalance;
     };
   }, []);
 
-  const refresh = () =>
+  const refresh = () => {
     start(async () => {
-      const res = await fetch("/api/admin/supplier-balance", { method: "POST", cache: "no-store" });
-      if (!res.ok) return void toast.error("Couldn't refresh the supplier balance.");
-      setData(await res.json());
-      toast.success("Supplier balance refreshed.");
+      try {
+        const res = await fetch("/api/admin/supplier-balance", { method: "POST", cache: "no-store" });
+        if (!res.ok) {
+          console.error("Supplier balance refresh failed", { status: res.status });
+          return void toast.error(`Couldn't refresh the supplier balance (HTTP ${res.status}).`);
+        }
+        setData(await res.json());
+        toast.success("Supplier balance refreshed.");
+      } catch (error) {
+        console.error("Could not refresh supplier balance", error);
+        toast.error("Couldn't refresh the supplier balance.");
+      }
     });
+  };
 
   return (
     <Card className={cn("flex flex-col gap-2 p-4", low && "border-danger/60")}>

@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireStaffApi } from "@/lib/admin/auth";
 import { apiUrl } from "@/lib/api-url";
 
 async function proxySupplierBalance(request: Request) {
-  const staff = await requireStaffApi();
-  if (staff instanceof NextResponse) return staff;
-
   const cookie = request.headers.get("cookie");
   if (!cookie) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
@@ -18,12 +14,17 @@ async function proxySupplierBalance(request: Request) {
       cache: "no-store",
     });
 
+    const headers = new Headers({
+      "Cache-Control": "no-store",
+      "Content-Type": upstream.headers.get("content-type") ?? "application/json",
+    });
+    for (const cookie of upstream.headers.getSetCookie()) {
+      headers.append("Set-Cookie", cookie);
+    }
+
     return new NextResponse(upstream.body, {
       status: upstream.status,
-      headers: {
-        "Cache-Control": "no-store",
-        "Content-Type": upstream.headers.get("content-type") ?? "application/json",
-      },
+      headers,
     });
   } catch (error) {
     console.error("Could not reach the supplier API", error);
