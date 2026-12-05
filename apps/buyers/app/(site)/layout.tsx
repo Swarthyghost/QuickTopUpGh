@@ -13,17 +13,15 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <SessionProvider viewer={viewer}>
       <ToastProvider>
-        <div className="site-shell">
-          <Header />
-          {children}
-          <footer className="footer">
-            <div className="container footer__inner">
-              <Link href="/" className="logo" aria-label="QuickTopUpGh home"><LogoMark className="logo__mark" /><span className="logo__text">Quick<span>TopUp</span>Gh</span></Link>
-              <p>&copy; {new Date().getFullYear()} QuickTopUpGh. All rights reserved.</p>
-            </div>
-          </footer>
-          <BottomNav />
-        </div>
+        <Header />
+        {children}
+        <footer className="footer">
+          <div className="container footer__inner">
+            <Link href="/" className="logo" aria-label="QuickTopUpGh home"><LogoMark className="logo__mark" /><span className="logo__text">Quick<span>TopUp</span>Gh</span></Link>
+            <p>&copy; {new Date().getFullYear()} QuickTopUpGh. All rights reserved.</p>
+          </div>
+        </footer>
+        <BottomNav />
       </ToastProvider>
     </SessionProvider>
   );
