@@ -4,7 +4,6 @@ import { AlertTriangle, PlugZap, RefreshCw } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ghs, when } from "@/lib/admin/format";
-import { apiUrl } from "@/lib/api-url";
 import type { SupplierBalance } from "@/lib/admin/supplier";
 import { Sparkline } from "./Charts";
 import { Badge } from "./ui/badge";
@@ -22,10 +21,7 @@ export function SupplierCard({ initial, threshold }: { initial: SupplierBalance;
     let active = true;
     const load = async () => {
       try {
-        const res = await fetch(apiUrl("/api/admin/supplier-balance"), {
-          credentials: "include",
-          cache: "no-store",
-        });
+        const res = await fetch("/api/admin/supplier-balance", { cache: "no-store" });
         if (!res.ok) throw new Error(`Supplier balance request failed (${res.status}).`);
         const next: SupplierBalance = await res.json();
         if (active) setData(next);
@@ -43,7 +39,7 @@ export function SupplierCard({ initial, threshold }: { initial: SupplierBalance;
 
   const refresh = () =>
     start(async () => {
-      const res = await fetch(apiUrl("/api/admin/supplier-balance"), { method: "POST", credentials: "include" });
+      const res = await fetch("/api/admin/supplier-balance", { method: "POST", cache: "no-store" });
       if (!res.ok) return void toast.error("Couldn't refresh the supplier balance.");
       setData(await res.json());
       toast.success("Supplier balance refreshed.");
