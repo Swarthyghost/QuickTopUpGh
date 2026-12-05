@@ -8,6 +8,7 @@ import { Toaster } from "sonner";
 import { lockAdmin } from "@/app/admin-pin/actions";
 import type { Staff } from "@/lib/admin/auth";
 import { LogoMark } from "@/components/LogoMark";
+import { NotificationBell } from "./NotificationBell";
 import { useAdminTheme } from "./theme";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -115,7 +116,7 @@ export function AdminShell({ staff, attention, initialCollapsed, children }: {
           </Dialog>
 
           <form
-            className="relative max-w-md flex-1"
+            className="admin-header__search relative min-w-0 max-w-md flex-1"
             onSubmit={(e) => {
               e.preventDefault();
               const q = new FormData(e.currentTarget).get("q")?.toString().trim();
@@ -127,11 +128,12 @@ export function AdminShell({ staff, attention, initialCollapsed, children }: {
               name="q"
               type="search"
               placeholder="Search phone, order ID, reference…"
-              className="h-9 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
+              className="h-9 min-w-0 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
             />
           </form>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="admin-header__actions ml-auto flex shrink-0 items-center gap-2">
+            <NotificationBell staffId={staff.id} />
             <Button
               variant="ghost" size="icon" aria-label="Lock admin" title="Lock admin (asks for your PIN again)"
               onClick={async () => { await lockAdmin(); router.push("/admin-pin"); }}
@@ -142,7 +144,7 @@ export function AdminShell({ staff, attention, initialCollapsed, children }: {
               {theme === "dark" ? <Sun /> : <Moon />}
             </Button>
             <Badge tone={staff.role === "owner" ? "yellow" : "blue"} className="hidden capitalize sm:inline-flex">{staff.role}</Badge>
-            <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground" title={staff.email}>
+            <span className="admin-header__avatar grid size-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground" title={staff.email}>
               {staff.username.slice(0, 1).toUpperCase()}
             </span>
           </div>

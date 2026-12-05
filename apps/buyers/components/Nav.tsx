@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./Icons";
 import { LogoMark } from "./LogoMark";
+import { NotificationBell } from "./NotificationBell";
 import { useViewer } from "./Session";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -38,9 +39,10 @@ export function Header() {
 
         <div className="header__actions">
           <ThemeToggle />
+          {viewer && <NotificationBell userId={viewer.id} />}
           <Link
             href={viewer ? "/profile" : "/login"}
-            className="icon-btn"
+            className="icon-btn header__account"
             aria-label={viewer ? "My profile and orders" : "Log in"}
           >
             <Icon name="user" size={20} />
