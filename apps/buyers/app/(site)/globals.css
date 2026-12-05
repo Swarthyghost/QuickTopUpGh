@@ -394,6 +394,8 @@ p { margin: 0; }
 .pay-note a { color: var(--text); font-weight: 700; text-decoration: underline; }
 
 .logo-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.logo-picker--all-airtime { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .logo-picker--all-airtime { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
 .logo-btn {
   display: flex; flex-direction: column; gap: 10px; padding: 10px 10px 12px;
   border-radius: 16px; border: 2px solid var(--line); background: var(--surface);
@@ -406,6 +408,20 @@ p { margin: 0; }
 .logo-btn:disabled { cursor: not-allowed; opacity: .55; filter: grayscale(1); }
 .logo-btn__off { font-size: .7rem; font-weight: 700; color: var(--bad); line-height: 1.2; }
 .logo-picker--more { grid-template-columns: repeat(4, 1fr); }
+.logo-picker--all-airtime .logo-btn--network-card {
+  min-width: 0; min-height: 132px; align-items: flex-start; gap: 0; padding: 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: left;
+}
+.logo-picker--all-airtime .logo-btn--network-card:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--yellow-dark); }
+.logo-picker--all-airtime .logo-btn--network-card .logo-btn__mark { width: 34px; height: 34px; object-fit: cover; border: 0; border-radius: 10px; }
+.logo-picker--all-airtime .logo-btn__stack { display: flex; align-items: center; padding-left: 5px; }
+.logo-picker--all-airtime .logo-btn__stack img {
+  width: 22px; height: 22px; margin-left: -5px; object-fit: cover; border: 2px solid var(--surface); border-radius: 8px;
+}
+.logo-picker--all-airtime .logo-btn__label { display: block; max-width: 100%; margin-top: 12px; overflow-wrap: anywhere; font-size: .88rem; font-weight: 700; }
+.logo-picker--all-airtime .logo-btn__detail { display: block; margin-top: 3px; color: var(--text-soft); font-size: .7rem; font-weight: 500; line-height: 1.35; }
+.logo-picker--all-airtime .logo-btn--all[aria-checked="true"] { border-color: var(--yellow-dark); background: color-mix(in srgb, var(--yellow) 14%, var(--surface)); color: var(--text); box-shadow: var(--shadow-hover); }
+.logo-picker--all-airtime .logo-btn--all:disabled { filter: grayscale(1); opacity: .55; }
 .logo-btn--soon { position: relative; }
 .logo-btn--soon:disabled { filter: none; opacity: .8; }
 .logo-btn--soon img { filter: saturate(.85); }

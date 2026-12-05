@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PasswordField } from "./PasswordField";
@@ -12,27 +12,30 @@ const GOOGLE_ON = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "on";
 export function AuthForm({
   mode,
   defaultNext = "/",
+  initialNext,
+  initialError,
   allowAccountCreation = true,
   allowPasswordReset = true,
   passwordResetHref = "/forgot-password",
 }: {
   mode: "login" | "signup";
   defaultNext?: string;
+  initialNext?: string;
+  initialError?: string;
   allowAccountCreation?: boolean;
   allowPasswordReset?: boolean;
   passwordResetHref?: string;
 }) {
   const router = useRouter();
-  const params = useSearchParams();
-  const next = params.get("next")?.startsWith("/") ? params.get("next")! : defaultNext;
+  const next = initialNext?.startsWith("/") && !initialNext.startsWith("//") ? initialNext : defaultNext;
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(
-    params.get("error") === "unauthorized" ? "This account does not have staff access." : "",
+    initialError === "unauthorized" ? "This account does not have staff access." : "",
   );
   const [info, setInfo] = useState(
-    params.get("error") === "link"
+    initialError === "link"
       ? "That link has already been used or has expired. If you were confirming your email, it's probably done — just log in below. For a password reset, request a new link."
       : "",
   );
