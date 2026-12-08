@@ -141,20 +141,9 @@ export const kingflexySupplier: SupplierAdapter = {
   // submitted for registration automatically, so the customer can try again later.
   // Fails open (outage, rate limit): the purchase re-checks the number anyway.
   async canDeliver(order) {
-    if (order.type !== "data" || order.network !== "mtn" || !process.env.KINGFLEXY_API_KEY) return { ok: true };
-    try {
-      const r = await call("data", "/data/verify-number", {
-        method: "POST",
-        body: JSON.stringify({ network: "MTN", recipient: order.phone }),
-        signal: AbortSignal.timeout(6_000),
-      });
-      if (r.ok && r.body?.data?.allowed === false) {
-        return { ok: false, message: "This number can't receive MTN data bundles yet. It's being set up — please try again in a little while, or use another number." };
-      }
-    } catch {
-      // fall through: allow the order
-    }
-    return { ok: true };
+    if (order.type !== "data" || order.network !== "mtn") return { ok: true };
+    const v = await verifyMtnNumber(order.phone);
+    return v.status === "not_allowed" ? { ok: false, message: v.message } : { ok: true };
   },
 
   productCode(p) {
@@ -168,3 +157,28 @@ export const kingflexySupplier: SupplierAdapter = {
     return Object.fromEntries(packages.map((p) => [`${p.network}:${Number(p.volume_gb)}`, Number(p.price)]));
   },
 };
+
+export type NumberCheck = { status: "allowed" | "not_allowed" | "unknown"; message: string };
+
+const NOT_ALLOWED_MSG =
+  "This number can't receive MTN data bundles yet. It's being set up — please try again in a little while, or use another number.";
+
+// Asks KingFlexy whether an MTN number can receive data bundles. Used both before
+// checkout and by the customer-facing "Verify it can be served" button.
+// Never throws: an outage or missing key comes back as "unknown".
+export async function verifyMtnNumber(phone: string): Promise<NumberCheck> {
+  if (!process.env.KINGFLEXY_API_KEY) return { status: "unknown", message: "Number check isn't available right now." };
+  try {
+    const r = await call("data", "/data/verify-number", {
+      method: "POST",
+      body: JSON.stringify({ network: "MTN", recipient: phone }),
+      signal: AbortSignal.timeout(6_000),
+    });
+    const allowed = r.body?.data?.allowed;
+    if (r.ok && allowed === true) return { status: "allowed", message: "This number can receive MTN data." };
+    if (r.ok && allowed === false) return { status: "not_allowed", message: NOT_ALLOWED_MSG };
+  } catch {
+    // fall through
+  }
+  return { status: "unknown", message: "Couldn't check this number right now. You can still go ahead and buy." };
+}

@@ -120,6 +120,8 @@ export function DataForm({ bundlesByNetwork, networksOn }: { bundlesByNetwork: R
             value={phone}
             network={network}
             error={errors.phone}
+            note="Data will be sent to this number"
+            verifiable={network === "mtn"}
             onChange={(v) => {
               setPhone(v);
               setErrors((x) => ({ ...x, phone: "" }));

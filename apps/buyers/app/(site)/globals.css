@@ -493,6 +493,22 @@ p { margin: 0; }
 .field__hint { display: block; min-height: 1.2em; margin-top: 6px; font-size: .82rem; color: var(--muted); }
 .field__hint.is-error { color: var(--bad); }
 .field__hint.is-warn { color: var(--warn); }
+.field__note { display: block; margin-top: 6px; font-size: .8rem; font-weight: 600; color: var(--text-soft); }
+.field__note + .field__hint { margin-top: 2px; }
+.verify-number { margin-top: 4px; text-align: center; }
+.verify-number__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  padding: 12px 16px; border: 1px solid color-mix(in srgb, #4338ca 25%, transparent); border-radius: 14px;
+  background: color-mix(in srgb, #4338ca 9%, var(--surface)); color: color-mix(in srgb, #4338ca 70%, var(--text));
+  font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer;
+}
+.verify-number__btn:hover:not(:disabled) { background: color-mix(in srgb, #4338ca 15%, var(--surface)); }
+.verify-number__btn:disabled { opacity: .7; cursor: progress; }
+.verify-number__help { margin-top: 6px; font-size: .8rem; color: var(--muted); }
+.verify-number__result { margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-size: .84rem; font-weight: 600; text-align: left; }
+.verify-number__result.is-allowed { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
+.verify-number__result.is-not_allowed { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
+.verify-number__result.is-unknown { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
 .form-msg { padding: 12px 14px; border-radius: 12px; font-size: .9rem; font-weight: 600; margin-bottom: 14px; }
 .form-msg.is-error { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
 .form-msg.is-info { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }

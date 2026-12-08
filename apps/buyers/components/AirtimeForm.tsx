@@ -128,6 +128,7 @@ export function AirtimeForm({ networksOn, inStock }: { networksOn: NetworkSwitch
             id="airtimePhone"
             value={phone}
             network={allNetworks ? null : network}
+            note="Airtime will be sent to this number"
             error={errors.phone}
             onChange={(v) => {
               setPhone(v);
