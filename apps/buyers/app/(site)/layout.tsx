@@ -3,6 +3,7 @@ import { LogoMark } from "@/components/LogoMark";
 import { BottomNav, Header } from "@/components/Nav";
 import { SessionProvider } from "@/components/Session";
 import { ToastProvider } from "@/components/Toast";
+import { WhatsAppChannel } from "@/components/WhatsAppChannel";
 import { getViewer } from "@/lib/supabase/server";
 import "./globals.css";
 
@@ -23,6 +24,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             </div>
           </footer>
           <BottomNav />
+          <WhatsAppChannel />
         </div>
       </ToastProvider>
     </SessionProvider>
