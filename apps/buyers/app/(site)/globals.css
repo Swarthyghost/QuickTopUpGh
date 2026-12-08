@@ -505,10 +505,48 @@ p { margin: 0; }
 .verify-number__btn:hover:not(:disabled) { background: color-mix(in srgb, #4338ca 15%, var(--surface)); }
 .verify-number__btn:disabled { opacity: .7; cursor: progress; }
 .verify-number__help { margin-top: 6px; font-size: .8rem; color: var(--muted); }
-.verify-number__result { margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-size: .84rem; font-weight: 600; text-align: left; }
-.verify-number__result.is-allowed { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
-.verify-number__result.is-not_allowed { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
-.verify-number__result.is-unknown { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
+.verify-dialog {
+  width: min(520px, calc(100vw - 32px)); max-width: none; margin: auto; padding: 0;
+  border: 0; border-radius: 24px; background: var(--surface); color: var(--text); text-align: left;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
+}
+.verify-dialog::backdrop { background: rgba(10, 12, 16, .55); }
+.verify-dialog[open] { animation: verify-pop .18s ease-out; }
+@keyframes verify-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.verify-dialog__card { padding: 24px; }
+.verify-dialog__head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin-bottom: 24px; }
+.verify-dialog__badge {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  background: color-mix(in srgb, #4338ca 10%, var(--surface)); font-size: 1.4rem;
+}
+.verify-dialog__head h2 { font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+.verify-dialog__head p { margin-top: 2px; font-size: .92rem; color: var(--text-soft); }
+.verify-dialog__close {
+  align-self: start; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px;
+  background: none; color: var(--text); cursor: pointer;
+}
+.verify-dialog__close:hover { background: var(--surface-2); }
+.verify-dialog__label { display: block; margin-bottom: 8px; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-soft); }
+.verify-dialog__row { display: flex; gap: 10px; }
+.verify-dialog__input {
+  flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 14px;
+  border: 1.5px solid var(--line); border-radius: 14px; color: var(--text-soft);
+}
+.verify-dialog__input:focus-within { border-color: var(--text); }
+.verify-dialog__input input { flex: 1; min-width: 0; padding: 14px 0; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: 1rem; }
+.verify-dialog__check {
+  flex: none; padding: 0 20px; border: 0; border-radius: 14px; background: var(--text); color: var(--surface);
+  font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.verify-dialog__check:disabled { background: var(--muted); opacity: .8; cursor: not-allowed; }
+.verify-dialog__foot { margin-top: 16px; text-align: center; font-size: .88rem; color: var(--text-soft); }
+.verify-dialog__result {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-top: 16px; padding: 12px 14px; border-radius: 12px; font-size: .88rem; font-weight: 600;
+}
+.verify-dialog__result.is-allowed { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
+.verify-dialog__result.is-not_allowed { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
+.verify-dialog__result.is-unknown { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
 .form-msg { padding: 12px 14px; border-radius: 12px; font-size: .9rem; font-weight: 600; margin-bottom: 14px; }
 .form-msg.is-error { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
 .form-msg.is-info { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
